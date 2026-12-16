@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
+import { DISPATCHABLE_STATUSES } from '@/lib/orderStatus';
 
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://acngdpcpxburkzqxjpbf.supabase.co';
@@ -19,7 +20,7 @@ export async function GET() {
     const [ordersRes, stockRes] = await Promise.all([
       admin.schema('sales').from('order_lines')
         .select('id, order_id, sku_id, quantity, orders!inner(id, status, order_no, created_at, client_id, clients(business_name))')
-        .in('orders.status', ['approved', 'invoiced', 'in_production'])
+        .in('orders.status', DISPATCHABLE_STATUSES)
         .order('id'),
       admin.schema('production').from('v_fg_stock')
         .select('fg_sku_id, product_name, unit, qty_on_hand'),
@@ -107,7 +108,7 @@ export async function POST(req: NextRequest) {
     if (orderErr || !orderData) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
 
     const ord = orderData as Record<string, unknown>;
-    if (!['approved', 'invoiced', 'in_production'].includes(ord.status as string)) {
+    if (!DISPATCHABLE_STATUSES.includes(ord.status as string)) {
       return NextResponse.json({ error: 'Order is not in a dispatchable state' }, { status: 400 });
     }
 
