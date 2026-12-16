@@ -88,6 +88,8 @@ export default function AdminUsersPage() {
     }
   }
 
+  const [creds, setCreds] = useState<{ name: string; email: string; password: string } | null>(null);
+
   async function handleAddEmployee(e: React.FormEvent) {
     e.preventDefault();
     if (!fullName.trim() || !email.trim()) {
@@ -103,9 +105,12 @@ export default function AdminUsersPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to create user');
-      toast.success(data.linked_existing
-        ? `${fullName} linked! They can use their existing password to log in.`
-        : `${fullName} added! They can log in with test@123.`);
+      if (data.linked_existing) {
+        toast.success(`${fullName} linked! They can use their existing password to log in.`);
+      } else {
+        toast.success(`${fullName} added.`);
+        setCreds({ name: fullName.trim(), email: email.trim().toLowerCase(), password: data.temp_password });
+      }
       setShowForm(false);
       setFullName('');
       setEmail('');
@@ -125,8 +130,21 @@ export default function AdminUsersPage() {
       <ScreenHeader
         icon={Users} iconColor="text-blue-500"
         title="Manage Employees"
-        description="Add staff accounts and assign roles. New users log in with the default password test@123 and are prompted to change it."
+        description="Add staff accounts and assign roles. New users get a one-time password (shown once, after you add them) and are prompted to change it on first login."
       />
+
+      {creds && (
+        <div className="bg-green-50 border border-green-300 rounded-xl px-4 py-3 text-sm text-green-900 space-y-1">
+          <div className="font-semibold">{creds.name} can now log in</div>
+          <div>Email: <strong>{creds.email}</strong></div>
+          <div>One-time password: <strong className="font-mono select-all">{creds.password}</strong></div>
+          <div className="text-xs text-green-800">Copy it now. It is not stored and will not be shown again. They must change it on first login.</div>
+          <div className="flex gap-3 pt-1">
+            <button type="button" className="underline" onClick={() => { navigator.clipboard?.writeText(creds.password); toast.success('Copied'); }}>Copy password</button>
+            <button type="button" className="underline" onClick={() => setCreds(null)}>Done</button>
+          </div>
+        </div>
+      )}
 
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <span className="bg-gray-100 text-gray-600 text-xs font-bold px-2 py-1 rounded-full">{employees.length} employee{employees.length !== 1 ? 's' : ''}</span>
@@ -199,7 +217,7 @@ export default function AdminUsersPage() {
             </div>
 
             <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-sm text-amber-800">
-              Default password: <strong>test@123</strong> — user will be asked to change it on first login.
+              A random one-time password is generated and shown once after you add the employee — the user must change it on first login.
             </div>
 
             <div className="flex gap-3">
