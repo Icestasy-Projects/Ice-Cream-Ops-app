@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
+import { requireSuperAdmin } from '@/lib/requireSuperAdmin';
 
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://acngdpcpxburkzqxjpbf.supabase.co').trim();
@@ -13,6 +14,13 @@ function adminClient() {
 // POST /api/admin/reset-stock?scope=rm|fg|prep|all
 // Wipes stock ledgers and source records to reset quantities to 0
 export async function POST(req: NextRequest) {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
+  // Wipes ledgers: off unless explicitly enabled (set ALLOW_STOCK_RESET=true in the environment,
+  // do the reset, then remove it again).
+  if (process.env.ALLOW_STOCK_RESET !== 'true') {
+    return NextResponse.json({ error: 'Stock reset is disabled on this deployment.' }, { status: 403 });
+  }
   try {
     const cookieStore = cookies();
     const supabase = createServerComponentClient({ cookies: () => cookieStore });

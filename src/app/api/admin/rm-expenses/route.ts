@@ -1,5 +1,6 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
+import { requireSuperAdmin } from '@/lib/requireSuperAdmin';
 
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://acngdpcpxburkzqxjpbf.supabase.co').trim();
@@ -13,6 +14,8 @@ function adminClient(): any {
 // Returns RM consumption cross-referenced with average PO receipt rates.
 // Rate priority: (1) average unit_cost from received PO lines, (2) cost_sheet rate, (3) rm_costs manual rate.
 export async function GET() {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
   try {
     const admin = adminClient();
 
@@ -140,6 +143,8 @@ export async function GET() {
 
 // PATCH /api/admin/rm-expenses — set a manual rate for an RM item in rm_costs
 export async function PATCH(req: Request) {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
   try {
     const { rm_item_id, rate, rate_uom } = await req.json();
     if (!rm_item_id || rate == null) {

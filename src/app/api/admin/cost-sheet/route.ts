@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
+import { requireSuperAdmin } from '@/lib/requireSuperAdmin';
 
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://acngdpcpxburkzqxjpbf.supabase.co').trim();
@@ -20,6 +21,8 @@ async function getUser() {
 
 // GET /api/admin/cost-sheet — return all rows
 export async function GET() {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
   try {
     const admin = adminClient();
     const { data, error } = await admin.schema('production').from('cost_sheet')
@@ -34,6 +37,8 @@ export async function GET() {
 
 // POST /api/admin/cost-sheet — bulk import (replaces all data)
 export async function POST(req: NextRequest) {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
   try {
     const user = await getUser();
     if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });
@@ -98,6 +103,8 @@ export async function POST(req: NextRequest) {
 
 // PUT /api/admin/cost-sheet — insert a single new row
 export async function PUT(req: NextRequest) {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
   try {
     const user = await getUser();
     if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });
@@ -132,6 +139,8 @@ export async function PUT(req: NextRequest) {
 
 // DELETE /api/admin/cost-sheet — delete a single row
 export async function DELETE(req: NextRequest) {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
   try {
     const user = await getUser();
     if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });
@@ -151,6 +160,8 @@ export async function DELETE(req: NextRequest) {
 
 // PATCH /api/admin/cost-sheet — update a single row's rate or qty
 export async function PATCH(req: NextRequest) {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
   try {
     const user = await getUser();
     if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });
