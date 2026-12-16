@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
+import { requireSuperAdmin } from '@/lib/requireSuperAdmin';
 
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://acngdpcpxburkzqxjpbf.supabase.co').trim();
@@ -20,6 +21,8 @@ async function checkAuth() {
 
 // POST — create a new rm_item (and optionally a new category)
 export async function POST(req: NextRequest) {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
   try {
     const user = await checkAuth();
     if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });
@@ -54,6 +57,8 @@ export async function POST(req: NextRequest) {
 
 // PATCH — update an rm_item
 export async function PATCH(req: NextRequest) {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
   try {
     const user = await checkAuth();
     if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });
@@ -79,6 +84,8 @@ export async function PATCH(req: NextRequest) {
 
 // DELETE — remove an rm_item and its dependents
 export async function DELETE(req: NextRequest) {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
   try {
     const user = await checkAuth();
     if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });

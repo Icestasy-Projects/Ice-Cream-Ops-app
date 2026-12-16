@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
+import { requireSuperAdmin } from '@/lib/requireSuperAdmin';
 
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://acngdpcpxburkzqxjpbf.supabase.co').trim();
@@ -19,6 +20,8 @@ async function checkAuth() {
 
 // GET — return full alignment data
 export async function GET() {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
   try {
     const user = await checkAuth();
     if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });
@@ -99,6 +102,8 @@ export async function GET() {
 
 // POST — upsert a sales.skus entry OR run auto-align
 export async function POST(req: NextRequest) {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
   try {
     const user = await checkAuth();
     if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });
@@ -308,6 +313,8 @@ export async function POST(req: NextRequest) {
 // Single: ?sku_id=26
 // Bulk:   ?sku_ids=25,26,27  or body { sku_ids: [25,26,27] }
 export async function DELETE(req: NextRequest) {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
   try {
     const user = await checkAuth();
     if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });
@@ -340,6 +347,8 @@ export async function DELETE(req: NextRequest) {
 
 // PATCH — rename a prep_product (flavour) name
 export async function PATCH(req: NextRequest) {
+  const denied = await requireSuperAdmin();
+  if (denied) return denied;
   try {
     const user = await checkAuth();
     if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });
