@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { BILLABLE_STATUSES } from '@/lib/orderStatus';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const XLSXStyle = require('xlsx-js-style');
 
@@ -154,7 +155,7 @@ export async function GET() {
       admin.schema('sales').from('order_lines')
         .select('sku_id, quantity, orders!inner(created_at, status)')
         .gte('orders.created_at', since)
-        .in('orders.status', ['approved', 'invoiced', 'in_production', 'dispatched', 'delivered']),
+        .in('orders.status', BILLABLE_STATUSES),
       admin.schema('sales').from('skus').select('id, flavour_id, pack_format_id'),
       admin.schema('sales').from('pack_formats').select('id, unit_volume_ml, units_per_pack'),
       admin.schema('production').from('prep_recipes').select('prep_product_id, rm_item_id, qty_per_unit'),

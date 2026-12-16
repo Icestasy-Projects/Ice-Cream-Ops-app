@@ -7,6 +7,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { BILLABLE_STATUSES } from '@/lib/orderStatus';
 
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://acngdpcpxburkzqxjpbf.supabase.co').trim();
@@ -31,7 +32,7 @@ export async function GET() {
       admin.schema('sales').from('order_lines')
         .select('sku_id, quantity, orders!inner(created_at, status)')
         .gte('orders.created_at', since)
-        .in('orders.status', ['approved', 'invoiced', 'in_production', 'dispatched', 'delivered']),
+        .in('orders.status', BILLABLE_STATUSES),
       admin.schema('sales').from('skus').select('id, sku_code, flavour_id, pack_format_id'),
       admin.schema('sales').from('pack_formats').select('id, name, unit_volume_ml, units_per_pack'),
       admin.schema('production').from('prep_products').select('id, name, flavour_id, batch_yield_l, unit'),

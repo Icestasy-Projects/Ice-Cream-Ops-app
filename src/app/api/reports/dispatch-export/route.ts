@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { DISPATCHABLE_STATUSES } from '@/lib/orderStatus';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const XLSXStyle = require('xlsx-js-style');
 
@@ -287,7 +288,7 @@ export async function GET() {
     });
 
     const dispatched = allOrders.filter(o => o.status === 'dispatched');
-    const pending    = allOrders.filter(o => ['approved', 'invoiced', 'in_production'].includes(o.status));
+    const pending    = allOrders.filter(o => DISPATCHABLE_STATUSES.includes(o.status));
 
     const now = new Date();
     const dateStr = now.toLocaleString('en-IN', {
