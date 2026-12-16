@@ -2,6 +2,15 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
+import { randomInt } from 'crypto';
+
+// Unambiguous characters only (no 0/O, 1/l/I) so it can be read out or typed from a message.
+const PW_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+function generateTempPassword(length = 12): string {
+  let out = '';
+  for (let i = 0; i < length; i++) out += PW_ALPHABET[randomInt(PW_ALPHABET.length)];
+  return out;
+}
 
 function errMsg(e: unknown): string {
   if (!e) return 'Unknown error';
@@ -54,12 +63,14 @@ export async function POST(req: NextRequest) {
     const existingUser = existingUsers?.users?.find(u => u.email?.toLowerCase() === email.toLowerCase());
 
     let newUserId: string;
+    let tempPassword: string | null = null;
 
     if (existingUser) {
       // User already has an auth account — just link them to this ops profile
       newUserId = existingUser.id;
     } else {
-      // Create a new auth account
+      // Create a new auth account with a random one-time password (shown once to the admin)
+      tempPassword = generateTempPassword();
       const createRes = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
         method: 'POST',
         headers: {
@@ -67,7 +78,7 @@ export async function POST(req: NextRequest) {
           'Authorization': `Bearer ${SERVICE_ROLE_KEY}`,
           'apikey': SERVICE_ROLE_KEY,
         },
-        body: JSON.stringify({ email, password: 'test@123', email_confirm: true }),
+        body: JSON.stringify({ email, password: tempPassword, email_confirm: true }),
       });
 
       const createBody = await createRes.json();
@@ -105,7 +116,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: errMsg(profileError) }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true, user_id: newUserId, linked_existing: !!existingUser });
+    return NextResponse.json({ success: true, user_id: newUserId, linked_existing: !!existingUser, temp_password: tempPassword });
   } catch (e: unknown) {
     return NextResponse.json({ error: errMsg(e) }, { status: 500 });
   }
