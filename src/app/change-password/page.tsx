@@ -1,12 +1,10 @@
 'use client';
 import { useState } from 'react';
-import { createClient } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { Eye, EyeOff, Lock } from 'lucide-react';
 
 export default function ChangePasswordPage() {
-  const supabase = createClient();
   const router = useRouter();
 
   const [password, setPassword] = useState('');
@@ -28,19 +26,14 @@ export default function ChangePasswordPage() {
 
     setSubmitting(true);
     try {
-      // Update password in Supabase Auth
-      const { error: passError } = await supabase.auth.updateUser({ password });
-      if (passError) throw new Error(passError.message);
-
-      // Mark must_change_password = false
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        await supabase
-          .schema('production')
-          .from('user_profiles')
-          .update({ must_change_password: false })
-          .eq('user_id', user.id);
-      }
+      // The server sets the password and clears the "must change" flag together.
+      const res = await fetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || 'Could not update your password.');
 
       toast.success('Password updated! Redirecting...');
       setTimeout(() => router.replace('/dashboard'), 1000);
