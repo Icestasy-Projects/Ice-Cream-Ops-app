@@ -15,7 +15,7 @@ Next.js app on Supabase Postgres (schema `production`), sharing one Supabase pro
 ## Domain rules
 - Three-tier inventory: raw materials (`rm_*`), prep (`prep_*`), finished goods (`fg_*`), each with a ledger and stock views. Also purchase orders, receipts with lots, `stock_targets`, `cost_sheet`.
 - Auth: `production.user_profiles` has RLS with only a "read own row" policy. Writes to it go through server routes using the service-role key. Do not add a user UPDATE policy: users could edit their own role.
-- All current data in Ops (production, stock, receipts, purchase orders) is test data entered by the developer; the floor has never used it. Clear it before go-live and design the floor workflow with the people who will use it.
+- Ops transactions (production, stock, receipts, purchase orders) are test data entered by the developer; the floor has never used them. Recipes and the cost sheet are real. Clear the test transactions before go-live (keep recipes and the cost sheet) and design the floor workflow with the people who will use it.
 - Dispatches and recipes tables are empty; cost comes from a September `cost_sheet` snapshot.
 
 ## Tests
