@@ -5,10 +5,11 @@ import { createClient } from '@/lib/supabase';
 import { useUser } from '@/hooks/useUser';
 import { useRole } from '@/hooks/useRole';
 import { getNavItemsForRole, ROLE_LABELS } from '@/lib/roles';
-import { Home, Package, Beaker, ArrowRight, Box, Truck, LogOut, KeyRound, Menu, X, ChevronDown, Users, FlaskConical, Scissors, IceCream, ClipboardList, Link2, GitMerge, Trash2, DollarSign, AlertTriangle, QrCode, Warehouse, Layers } from 'lucide-react';
+import { Home, Package, Beaker, ArrowRight, Box, Truck, LogOut, KeyRound, Menu, X, ChevronDown, Plus, Users, FlaskConical, Scissors, IceCream, ClipboardList, Link2, GitMerge, Trash2, DollarSign, AlertTriangle, QrCode, Warehouse, Layers } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import UserMenu from '@/components/UserMenu';
+import ThemeToggle from '@/components/ThemeToggle';
 
 const ICON_MAP: Record<string, React.ElementType> = {
   '/receive': Package,
@@ -88,22 +89,27 @@ export default function NavBar() {
     .filter((i): i is (typeof navItems)[number] => !!i)
     .slice(0, 3);
 
+  // The one action people reach for most, shown as a white pill under Home.
+  const mainAction = ['/make-tubs', '/receive'].find(h => navItems.some(i => i.href === h));
+
   return (
     <>
       {/* Desktop: left rail */}
       <aside className="rail" aria-label="Main navigation">
-        <Link href="/dashboard" className="rail-brand">
-          <img src="/logo1.jpeg" alt="" />
-          <span>
-            <strong>Icestasy</strong>
-            <small>Ops</small>
-          </span>
+        <Link href="/dashboard" className="rail-brand" aria-label="Icestasy Ops home">
+          <span className="rail-logo"><img src="/logo1.png" alt="Icestasy Projects" /></span>
+          <span className="rail-brand-label">Ops portal</span>
         </Link>
 
-        <nav className="flex flex-col gap-0.5">
+        <nav className="flex flex-col gap-1">
           <Link href="/dashboard" className={cn('rail-link', pathname === '/dashboard' && 'active')}>
-            <Home size={19} /> Home
+            <Home size={20} /> Home
           </Link>
+          {mainAction && (
+            <Link href={mainAction} className="rail-cta">
+              <Plus size={18} strokeWidth={2.6} /> {BAR_LABEL[mainAction]}
+            </Link>
+          )}
           {Object.entries(groups).map(([group, items]) => (
             <div key={group}>
               <button
@@ -121,7 +127,7 @@ export default function NavBar() {
                     const Icon = ICON_MAP[href] || Box;
                     return (
                       <Link key={href} href={href} className={cn('rail-link', pathname === href && 'active')} tabIndex={isCollapsed(group) ? -1 : undefined}>
-                        <Icon size={19} /> {label}
+                        <Icon size={20} /> {label}
                       </Link>
                     );
                   })}
@@ -133,8 +139,9 @@ export default function NavBar() {
 
       </aside>
 
-      {/* Desktop: user menu in the top-right corner */}
+      {/* Desktop: top bar with theme switch and account menu */}
       <div className="deskbar">
+        <ThemeToggle />
         <UserMenu initials={initials} displayName={displayName} roleLabel={role ? ROLE_LABELS[role] : ''} onSignOut={handleSignOut} />
       </div>
 
@@ -144,7 +151,8 @@ export default function NavBar() {
           <img src="/logo1.jpeg" alt="" />
           <strong>Icestasy Ops</strong>
         </Link>
-        <UserMenu initials={initials} displayName={displayName} roleLabel={role ? ROLE_LABELS[role] : ''} onSignOut={handleSignOut} compact />
+        <ThemeToggle />
+        <UserMenu initials={initials} displayName={displayName} roleLabel={role ? ROLE_LABELS[role] : ''} onSignOut={handleSignOut} />
       </header>
 
       <nav className="tabbar" aria-label="Quick navigation">

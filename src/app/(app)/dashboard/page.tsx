@@ -7,6 +7,8 @@ import { useRole } from '@/hooks/useRole';
 import { AlertTriangle, Package, Beaker, Box, FlaskConical, Users, TestTube, ArrowRight, Truck } from 'lucide-react';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { formatNumber } from '@/lib/utils';
+import { Decode, Odometer } from '@/components/Motion';
+import { ROLE_LABELS } from '@/lib/roles';
 import type { AppRole } from '@/lib/roles';
 
 interface Action {
@@ -110,8 +112,10 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="page-title">{greeting}, {displayName}</h1>
-        <p className="text-gray-500 mt-2 text-[15px]">What would you like to do today?</p>
+        <Decode as="h1" className="home-greeting" text={`${greeting}, ${displayName.split(' ')[0]}.`} />
+        <p className="text-gray-500 mt-3 text-[15px]">
+          {ROLE_LABELS[role]} · {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+        </p>
       </div>
 
       {relevantAlerts > 0 && (
@@ -131,7 +135,8 @@ export default function DashboardPage() {
             {stockTiles.map(t => {
               const Icon = t.icon;
               const tone = t.crit > 0 ? 'text-red-600' : t.low > 0 ? 'text-amber-700' : 'text-green-700';
-              const value = t.crit > 0 ? `${t.crit} critical` : t.low > 0 ? `${t.low} low` : t.ok;
+              const num = t.crit > 0 ? String(t.crit) : t.low > 0 ? String(t.low) : t.ok.match(/^[\d,]+/)?.[0] ?? '';
+              const word = t.crit > 0 ? 'critical' : t.low > 0 ? 'low' : num ? t.ok.slice(num.length).trim() : t.ok;
               return (
                 <Link key={t.href} href={t.href}
                   className="card flex items-center gap-4 hover:border-brand-300 hover:-translate-y-0.5 transition-all touch-manipulation !p-4 sm:!p-5">
@@ -140,7 +145,10 @@ export default function DashboardPage() {
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-bold text-gray-500">{t.label}</span>
-                    <span className={`block stat-num text-2xl leading-tight ${tone}`}>{value}</span>
+                    <span className={`flex items-baseline gap-2 stat-num text-2xl leading-tight ${tone}`}>
+                      {num && <Odometer text={num} />}
+                      <span>{word}</span>
+                    </span>
                   </span>
                 </Link>
               );
