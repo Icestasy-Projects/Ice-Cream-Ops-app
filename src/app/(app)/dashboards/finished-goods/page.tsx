@@ -278,7 +278,12 @@ function PackSection({
   isAdmin: boolean;
   onCalcClick: (item: FgItem) => void;
 }) {
-  const [open, setOpen] = useState(true);
+  // null = follow the default; a tap on the header overrides it. A pack size with
+  // no stock and no open orders (e.g. B2C sizes before production starts) starts
+  // collapsed so it doesn't push real stock off the screen.
+  const [userOpen, setUserOpen] = useState<boolean | null>(null);
+  const hasActivity = items.some(i => i.qty_on_hand > 0 || (weeklyReq[i.fg_sku_id] ?? 0) > 0);
+  const open = userOpen ?? hasActivity;
   const [sort, setSort] = useState<{ col: SortCol; asc: boolean }>({ col: 'status', asc: true });
 
   function toggleSort(col: SortCol) {
@@ -314,7 +319,7 @@ function PackSection({
   return (
     <div className="mb-4 rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={() => setUserOpen(!open)}
         className="w-full flex items-center justify-between px-4 py-3 bg-gray-50 hover:bg-orange-50 transition-colors text-left touch-manipulation"
       >
         <div className="flex items-center gap-3 flex-wrap">
@@ -322,7 +327,9 @@ function PackSection({
           <span className="text-xs text-gray-400">{items.length} SKU{items.length !== 1 ? 's' : ''}</span>
           {crit > 0 && <span className="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">{crit} critical</span>}
           {low > 0 && <span className="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">{low} low</span>}
-          {crit === 0 && low === 0 && <span className="text-xs font-semibold text-green-600">All OK</span>}
+          {crit === 0 && low === 0 && (hasActivity
+            ? <span className="text-xs font-semibold text-green-600">All OK</span>
+            : <span className="text-xs font-semibold text-gray-400">No stock or orders yet</span>)}
         </div>
         {open ? <ChevronUp size={16} className="text-gray-400 shrink-0" /> : <ChevronDown size={16} className="text-gray-400 shrink-0" />}
       </button>
@@ -464,7 +471,7 @@ export default function FinishedGoodsDashboard() {
       if (!g[item.unit]) g[item.unit] = [];
       g[item.unit].push(item);
     }
-    const ORDER = ['4L Bulk', '12 Cups', '12 Square', '50ml Samples'];
+    const ORDER = ['4L Bulk', '12 Cups', '12 Square', '500ml', '150ml', '50ml Samples'];
     return Object.entries(g).sort(([a], [b]) => {
       const ai = ORDER.indexOf(a), bi = ORDER.indexOf(b);
       if (ai === -1 && bi === -1) return a.localeCompare(b);
