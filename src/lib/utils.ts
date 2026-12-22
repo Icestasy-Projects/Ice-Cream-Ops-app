@@ -49,7 +49,7 @@ export function unitLabel(unit: string): string {
   if (unit === '4L Bulk') return 'Bulks';
   if (unit === '12 Cups' || unit === '12 Square') return 'Cup packs';
   if (unit === '50ml Samples') return 'Samples';
-  if (unit === '500ml') return 'Units';
+  if (unit === '500ml' || unit === '150ml') return 'Units';
   return unit;
 }
 

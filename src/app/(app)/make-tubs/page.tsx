@@ -57,7 +57,7 @@ export default function MakeTubsPage() {
 
   useEffect(() => { loadSkus(); }, [loadSkus]);
 
-  const PRODUCTION_FORMATS = ['4L Bulk', '12 Cups', '12 Square'];
+  const PRODUCTION_FORMATS = ['4L Bulk', '12 Cups', '12 Square', '500ml', '150ml'];
 
   const flavours = useMemo(() =>
     Array.from(new Set(skus.map(s => s.product_name))).sort(), [skus]);
@@ -98,7 +98,7 @@ export default function MakeTubsPage() {
   }
 
   // Unit label for the selected SKU
-  const unitLabel = selectedSku?.unit === '4L Bulk' ? 'Bulk' : (selectedSku?.unit === '12 Cups' || selectedSku?.unit === '12 Square') ? 'Cup pack' : 'unit';
+  const unitLabel = selectedSku?.unit === '4L Bulk' ? 'Bulk' : (selectedSku?.unit === '12 Cups' || selectedSku?.unit === '12 Square') ? 'Cup pack' : selectedSku?.unit === '500ml' ? 'Tub' : selectedSku?.unit === '150ml' ? 'Cup' : 'unit';
 
   // Litres per individual SKU unit (from capacity API)
   const litresPerUnit = capacity?.litres_per_tub || 0;
@@ -180,7 +180,7 @@ export default function MakeTubsPage() {
           </select>
         </div>
 
-        {/* Step 2: Format chips — 4L Bulk or 12 Cups */}
+        {/* Step 2: Format chips — 4L Bulk, 12 Cups, 500ml or 150ml */}
         {selectedFlavour && flavourSkus.length > 0 && (
           <div>
             <label className="label-text block mb-2">Format</label>
@@ -197,7 +197,7 @@ export default function MakeTubsPage() {
                 >
                   <span>{s.unit}</span>
                   <span className="block text-xs font-normal text-gray-400 mt-0.5">
-                    In stock: {formatNumber(s.qty_on_hand, 2)} {s.unit === '4L Bulk' ? 'Bulks' : (s.unit === '12 Cups' || s.unit === '12 Square') ? 'Cup packs' : s.unit}
+                    In stock: {formatNumber(s.qty_on_hand, 2)} {s.unit === '4L Bulk' ? 'Bulks' : (s.unit === '12 Cups' || s.unit === '12 Square') ? 'Cup packs' : s.unit === '500ml' ? 'Tubs' : s.unit === '150ml' ? 'Cups' : s.unit}
                   </span>
                 </button>
               ))}
