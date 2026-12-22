@@ -107,7 +107,7 @@ function FgCard({ row }: { row: FgRow }) {
   const [open, setOpen] = useState(false);
   const hasWarn = row.warnings.length > 0;
   return (
-    <div className={`rounded-xl border ${hasWarn ? 'border-amber-200 bg-amber-50/30' : 'border-gray-100 bg-white'} overflow-hidden`}>
+    <div className={`rounded-xl border ${hasWarn ? 'border-amber-200 bg-amber-50/30' : 'border-gray-100 bg-surface'} overflow-hidden`}>
       <button
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between px-4 py-3 text-left touch-manipulation hover:bg-orange-50/40 transition-colors"
@@ -128,7 +128,7 @@ function FgCard({ row }: { row: FgRow }) {
         <div className="px-4 pb-4 space-y-3 border-t border-gray-100">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
             {/* FG calc */}
-            <div className="bg-white rounded-xl border border-gray-100 p-3 space-y-1">
+            <div className="bg-surface rounded-xl border border-gray-100 p-3 space-y-1">
               <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">FG Calculation</p>
               <CalcRow label="Orders in 42 days" value={`${row.order_line_count} line(s), ${row.total_ordered_42d} units total`} />
               <CalcRow label="÷ 6 weeks → ceil" value={`⌈${row.total_ordered_42d} ÷ 6⌉ = ${row.weekly_req}`} />
@@ -138,7 +138,7 @@ function FgCard({ row }: { row: FgRow }) {
               <CalcRow label="Status" value={<StatusBadge status={row.status} />} />
             </div>
             {/* Prep linkage */}
-            <div className="bg-white rounded-xl border border-gray-100 p-3 space-y-1">
+            <div className="bg-surface rounded-xl border border-gray-100 p-3 space-y-1">
               <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">→ Prep Linkage</p>
               <CalcRow label="Pack format" value={`${row.pack_format} (${row.unit_volume_ml}ml × ${row.units_per_pack} = ${row.litres_per_fg_unit.toFixed(3)}L/unit)`} />
               <CalcRow label="Weekly litres needed" value={`${row.weekly_req} × ${row.litres_per_fg_unit.toFixed(3)}L = ${row.weekly_litres_needed.toFixed(2)}L`} />
@@ -169,7 +169,7 @@ function PrepCard({ row }: { row: PrepRow }) {
   const [open, setOpen] = useState(false);
   const hasWarn = row.warnings.length > 0;
   return (
-    <div className={`rounded-xl border ${hasWarn ? 'border-amber-200 bg-amber-50/30' : 'border-gray-100 bg-white'} overflow-hidden`}>
+    <div className={`rounded-xl border ${hasWarn ? 'border-amber-200 bg-amber-50/30' : 'border-gray-100 bg-surface'} overflow-hidden`}>
       <button
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between px-4 py-3 text-left touch-manipulation hover:bg-orange-50/40 transition-colors"
@@ -188,7 +188,7 @@ function PrepCard({ row }: { row: PrepRow }) {
       {open && (
         <div className="px-4 pb-4 space-y-3 border-t border-gray-100">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
-            <div className="bg-white rounded-xl border border-gray-100 p-3 space-y-1">
+            <div className="bg-surface rounded-xl border border-gray-100 p-3 space-y-1">
               <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Prep Calculation</p>
               <CalcRow label="Raw demand (sum of FG)" value={`${row.weekly_batches_raw.toFixed(4)} batches`} />
               <CalcRow label="Ceiled → Weekly Req" value={`⌈${row.weekly_batches_raw.toFixed(4)}⌉ = ${row.weekly_batches_ceiled} batches/week`} />
@@ -197,7 +197,7 @@ function PrepCard({ row }: { row: PrepRow }) {
               <CalcRow label="In Stock Now" value={`${row.on_hand} units`} />
               <CalcRow label="Status" value={<StatusBadge status={row.status} />} />
             </div>
-            <div className="bg-white rounded-xl border border-gray-100 p-3 space-y-1">
+            <div className="bg-surface rounded-xl border border-gray-100 p-3 space-y-1">
               <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Contributing FG SKUs</p>
               {row.contributors.map((c, i) => <p key={i} className="text-xs text-gray-600">• {c}</p>)}
               <div className="mt-2 pt-2 border-t border-gray-50">
@@ -221,7 +221,7 @@ function RmCard({ row }: { row: RmRow }) {
   const [open, setOpen] = useState(false);
   const hasWarn = row.warnings.length > 0;
   return (
-    <div className={`rounded-xl border ${hasWarn ? 'border-amber-200 bg-amber-50/30' : 'border-gray-100 bg-white'} overflow-hidden`}>
+    <div className={`rounded-xl border ${hasWarn ? 'border-amber-200 bg-amber-50/30' : 'border-gray-100 bg-surface'} overflow-hidden`}>
       <button
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between px-4 py-3 text-left touch-manipulation hover:bg-orange-50/40 transition-colors"
@@ -241,7 +241,7 @@ function RmCard({ row }: { row: RmRow }) {
       {open && (
         <div className="px-4 pb-4 space-y-3 border-t border-gray-100">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
-            <div className="bg-white rounded-xl border border-gray-100 p-3 space-y-1">
+            <div className="bg-surface rounded-xl border border-gray-100 p-3 space-y-1">
               <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">RM Calculation</p>
               <CalcRow label="Raw demand (sum)" value={`${row.weekly_qty_raw.toFixed(4)} ${row.unit}`} />
               <CalcRow label="Ceiled → Weekly Req" value={`⌈${row.weekly_qty_raw.toFixed(4)}⌉ = ${row.weekly_qty_ceiled} ${row.unit}/week`} />
@@ -249,7 +249,7 @@ function RmCard({ row }: { row: RmRow }) {
               <CalcRow label="In Stock Now" value={`${row.on_hand} ${row.unit}`} />
               <CalcRow label="Status" value={<StatusBadge status={row.status} />} />
             </div>
-            <div className="bg-white rounded-xl border border-gray-100 p-3 space-y-1">
+            <div className="bg-surface rounded-xl border border-gray-100 p-3 space-y-1">
               <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Contributing Prep Products</p>
               {row.contributors.map((c, i) => <p key={i} className="text-xs text-gray-600">• {c}</p>)}
             </div>

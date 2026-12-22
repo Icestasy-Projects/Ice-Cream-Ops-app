@@ -96,7 +96,7 @@ export default function FormulationsPage() {
           placeholder="Search flavour..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-2xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-300"
+          className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-2xl text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-purple-300"
         />
       </div>
 
@@ -105,7 +105,7 @@ export default function FormulationsPage() {
 
       {/* Cards */}
       {filtered.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-gray-100 text-center py-14 text-gray-400">
+        <div className="bg-surface rounded-2xl border border-gray-100 text-center py-14 text-gray-400">
           <FlaskConical size={32} className="mx-auto mb-2 text-gray-200" />
           <p>No formulations found</p>
         </div>
@@ -117,7 +117,7 @@ export default function FormulationsPage() {
             const tubs = f.batch_yield_l ? Math.floor(f.batch_yield_l / 4) : 0;
 
             return (
-              <div key={f.id} className={`bg-white rounded-2xl border overflow-hidden transition-all ${f.expanded ? 'border-purple-200 shadow-md' : 'border-gray-100 shadow-sm'}`}>
+              <div key={f.id} className={`bg-surface rounded-2xl border overflow-hidden transition-all ${f.expanded ? 'border-purple-200 shadow-md' : 'border-gray-100 shadow-sm'}`}>
                 {/* Header */}
                 <button
                   onClick={() => toggle(f.id)}
@@ -172,7 +172,7 @@ export default function FormulationsPage() {
                             </p>
                             <div className="space-y-1">
                               {mixItems.map(ing => (
-                                <div key={ing.rm_item_id} className="flex items-center justify-between bg-white rounded-xl px-3 py-2.5 border border-blue-100">
+                                <div key={ing.rm_item_id} className="flex items-center justify-between bg-surface rounded-xl px-3 py-2.5 border border-blue-100">
                                   <p className="text-sm font-semibold text-gray-800">{ing.name}</p>
                                   <div className="text-right shrink-0 ml-4">
                                     <span className="text-base font-bold text-blue-700">{fmt(ing.qty_per_unit)}</span>
@@ -192,7 +192,7 @@ export default function FormulationsPage() {
                             </p>
                             <div className="space-y-1">
                               {toppingItems.map(ing => (
-                                <div key={ing.rm_item_id} className="flex items-center justify-between bg-white rounded-xl px-3 py-2.5 border border-amber-100">
+                                <div key={ing.rm_item_id} className="flex items-center justify-between bg-surface rounded-xl px-3 py-2.5 border border-amber-100">
                                   <p className="text-sm font-semibold text-gray-800">{ing.name}</p>
                                   <div className="text-right shrink-0 ml-4">
                                     <span className="text-base font-bold text-amber-700">{fmt(ing.qty_per_unit)}</span>

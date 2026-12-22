@@ -135,7 +135,7 @@ export default function BreakBulkPage() {
           placeholder="Search bulk flavour..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-white"
+          className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-surface"
         />
       </div>
 
@@ -199,7 +199,7 @@ export default function BreakBulkPage() {
                             <div
                               key={pt}
                               className={`rounded-2xl border-2 p-4 space-y-1 cursor-pointer transition-all touch-manipulation ${
-                                packType === pt ? 'border-brand-500 bg-white' : 'border-gray-200 bg-white hover:border-orange-200'
+                                packType === pt ? 'border-brand-500 bg-surface' : 'border-gray-200 bg-surface hover:border-orange-200'
                               }`}
                               onClick={() => setPackType(pt)}
                             >

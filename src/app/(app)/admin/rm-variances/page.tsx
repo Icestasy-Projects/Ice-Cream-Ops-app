@@ -159,7 +159,7 @@ export default function RmVariancesPage() {
                     <button
                       onClick={() => resolveVariance(v.id)}
                       disabled={resolving === v.id}
-                      className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700 hover:bg-green-50 hover:border-green-300 hover:text-green-700 transition-colors"
+                      className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface border border-gray-200 text-gray-700 hover:bg-green-50 hover:border-green-300 hover:text-green-700 transition-colors"
                     >
                       {resolving === v.id ? '…' : 'Resolve'}
                     </button>

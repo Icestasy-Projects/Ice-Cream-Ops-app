@@ -180,7 +180,7 @@ export default function FlavoursPage() {
 
       {/* Stats bar */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="bg-white rounded-2xl px-4 py-3 border border-gray-100 text-center shadow-sm">
+        <div className="bg-surface rounded-2xl px-4 py-3 border border-gray-100 text-center shadow-sm">
           <p className="text-2xl font-bold text-gray-900">{flavours.length}</p>
           <p className="text-xs text-gray-400 mt-0.5">Total</p>
         </div>
@@ -213,7 +213,7 @@ export default function FlavoursPage() {
           {(['active', 'all', 'inactive'] as const).map(s => (
             <button key={s} onClick={() => setStatusFilter(s)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all touch-manipulation capitalize ${
-                statusFilter === s ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
+                statusFilter === s ? 'bg-surface text-gray-900 shadow-sm' : 'text-gray-500'
               }`}>
               {s === 'all' ? 'All' : s === 'active' ? '● Active' : '○ Inactive'}
             </button>
@@ -223,7 +223,7 @@ export default function FlavoursPage() {
         <div className="relative flex-1 min-w-40">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
           <input type="text" placeholder="Search flavours..." value={search} onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-white" />
+            className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-surface" />
         </div>
       </div>
 
@@ -257,7 +257,7 @@ export default function FlavoursPage() {
 
       {/* Flavour list */}
       {filtered.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-gray-100 text-center py-14 text-gray-400">
+        <div className="bg-surface rounded-2xl border border-gray-100 text-center py-14 text-gray-400">
           <IceCream size={36} className="mx-auto mb-3 text-gray-200" />
           <p className="font-semibold text-gray-500">
             {flavours.length === 0 ? 'No mix sheets yet' : `No ${statusFilter !== 'all' ? statusFilter : ''} flavours match "${search}"`}
@@ -271,7 +271,7 @@ export default function FlavoursPage() {
             const mixCount = f.recipes.filter(r => r.purpose === 'mix').length;
             const toppingCount = f.recipes.filter(r => r.purpose === 'topping').length;
             return (
-              <div key={f.id} className={`bg-white rounded-2xl border overflow-hidden transition-shadow ${f.expanded ? 'shadow-md border-blue-200' : 'border-gray-100 shadow-sm'}`}>
+              <div key={f.id} className={`bg-surface rounded-2xl border overflow-hidden transition-shadow ${f.expanded ? 'shadow-md border-blue-200' : 'border-gray-100 shadow-sm'}`}>
                 {/* Card header */}
                 <div className="px-5 py-4 flex items-center gap-3">
                   {/* Status dot */}
@@ -337,7 +337,7 @@ export default function FlavoursPage() {
                             </p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                               {f.recipes.filter(r => r.purpose === 'mix').map((r, i) => (
-                                <div key={i} className="flex items-center justify-between bg-white rounded-xl px-3 py-2 border border-blue-100">
+                                <div key={i} className="flex items-center justify-between bg-surface rounded-xl px-3 py-2 border border-blue-100">
                                   <p className="text-sm font-medium text-gray-800 truncate">{r.name}</p>
                                   <span className="text-sm font-bold text-blue-800 ml-3 shrink-0">{formatNumber(r.qty_per_unit)} <span className="text-xs font-normal text-gray-400">{r.unit}</span></span>
                                 </div>
@@ -354,7 +354,7 @@ export default function FlavoursPage() {
                             </p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                               {f.recipes.filter(r => r.purpose === 'topping').map((r, i) => (
-                                <div key={i} className="flex items-center justify-between bg-white rounded-xl px-3 py-2 border border-amber-100">
+                                <div key={i} className="flex items-center justify-between bg-surface rounded-xl px-3 py-2 border border-amber-100">
                                   <p className="text-sm font-medium text-gray-800 truncate">{r.name}</p>
                                   <span className="text-sm font-bold text-amber-800 ml-3 shrink-0">{formatNumber(r.qty_per_unit)} <span className="text-xs font-normal text-gray-400">{r.unit}</span></span>
                                 </div>
@@ -397,7 +397,7 @@ export default function FlavoursPage() {
                               className={`flex-1 py-2 rounded-xl text-sm font-semibold border transition-colors touch-manipulation ${
                                 f.editStatus === s
                                   ? s === 'active' ? 'bg-green-600 text-white border-green-600' : 'bg-gray-500 text-white border-gray-500'
-                                  : 'bg-white text-gray-500 border-gray-200'
+                                  : 'bg-surface text-gray-500 border-gray-200'
                               }`}>
                               {s === 'active' ? '● Active' : '○ Inactive'}
                             </button>
@@ -406,7 +406,7 @@ export default function FlavoursPage() {
                       }
                       cancelEl={
                         <button onClick={() => cancelEdit(f.id)}
-                          className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm font-semibold hover:bg-white touch-manipulation">
+                          className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm font-semibold hover:bg-surface touch-manipulation">
                           <X size={14} /> Cancel
                         </button>
                       }
@@ -447,11 +447,11 @@ function MixSheetForm({ name, onName, yieldVal, onYield, lines, rmSearch, onRmSe
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className="label-text block mb-1">Flavour Name</label>
-          <input type="text" value={name} onChange={e => onName(e.target.value)} placeholder="e.g. Mango" className="input-field bg-white" />
+          <input type="text" value={name} onChange={e => onName(e.target.value)} placeholder="e.g. Mango" className="input-field bg-surface" />
         </div>
         <div>
           <label className="label-text block mb-1">Batch Yield (Litres)</label>
-          <input type="number" min="0" step="0.5" value={yieldVal} onChange={e => onYield(e.target.value)} placeholder="e.g. 20" className="input-field bg-white" />
+          <input type="number" min="0" step="0.5" value={yieldVal} onChange={e => onYield(e.target.value)} placeholder="e.g. 20" className="input-field bg-surface" />
           {yieldNum > 0 && (
             <p className="text-xs text-green-700 mt-1 font-medium">= {Math.floor(yieldNum / 4)} × 4L bulk tubs per batch</p>
           )}
@@ -466,7 +466,7 @@ function MixSheetForm({ name, onName, yieldVal, onYield, lines, rmSearch, onRmSe
         {lines.length > 0 && (
           <div className="space-y-1.5 mb-2">
             {lines.map((l, idx) => (
-              <div key={`${l.rm_item_id}-${idx}`} className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 border border-gray-200">
+              <div key={`${l.rm_item_id}-${idx}`} className="flex items-center gap-2 bg-surface rounded-xl px-3 py-2 border border-gray-200">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-gray-800 truncate">{l.name}</p>
                 </div>
@@ -487,7 +487,7 @@ function MixSheetForm({ name, onName, yieldVal, onYield, lines, rmSearch, onRmSe
                 <div className="flex items-center gap-1 shrink-0">
                   <input type="number" min="0" step="0.1" value={l.qty_per_unit}
                     onChange={e => onUpdateLine(idx, { qty_per_unit: e.target.value })}
-                    placeholder="0" className="input-field text-sm py-1.5 text-right w-20 bg-white" />
+                    placeholder="0" className="input-field text-sm py-1.5 text-right w-20 bg-surface" />
                   <span className="text-xs text-gray-400 w-8 shrink-0">{l.unit}</span>
                 </div>
                 <button onClick={() => onRemoveLine(idx)} className="text-red-400 hover:text-red-600 touch-manipulation p-1 shrink-0">
@@ -499,7 +499,7 @@ function MixSheetForm({ name, onName, yieldVal, onYield, lines, rmSearch, onRmSe
         )}
 
         {lines.length === 0 && (
-          <div className="bg-white border border-dashed border-gray-300 rounded-xl px-4 py-5 text-center mb-2">
+          <div className="bg-surface border border-dashed border-gray-300 rounded-xl px-4 py-5 text-center mb-2">
             <p className="text-sm text-gray-400">No ingredients yet — search below to add</p>
           </div>
         )}
@@ -507,11 +507,11 @@ function MixSheetForm({ name, onName, yieldVal, onYield, lines, rmSearch, onRmSe
         {/* Search to add */}
         <div className="relative">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-          <input type="text" placeholder="Search ingredient to add..." className="input-field pl-9 text-sm bg-white"
+          <input type="text" placeholder="Search ingredient to add..." className="input-field pl-9 text-sm bg-surface"
             value={rmSearch} onChange={e => onRmSearch(e.target.value)}
             onFocus={onRmFocus} onBlur={onRmBlur} />
           {showDrop && rmSearch && (
-            <div className="absolute top-full left-0 right-0 bg-white rounded-2xl shadow-xl border border-gray-100 mt-1 z-20 overflow-hidden">
+            <div className="absolute top-full left-0 right-0 bg-surface rounded-2xl shadow-xl border border-gray-100 mt-1 z-20 overflow-hidden">
               {dropItems.length === 0
                 ? <p className="p-4 text-sm text-gray-400">No results — add the ingredient in Manage Ingredients first</p>
                 : dropItems.map(i => (

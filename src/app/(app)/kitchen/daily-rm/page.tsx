@@ -126,7 +126,7 @@ export default function DailyRmUsagePage() {
             <p className="text-xs font-bold text-orange-700 uppercase tracking-wide mb-1.5">Prep recorded this day</p>
             <div className="flex flex-wrap gap-2">
               {prepSummary.map((p, i) => (
-                <span key={i} className="bg-white border border-orange-200 text-orange-800 text-xs font-medium px-2.5 py-1 rounded-full">
+                <span key={i} className="bg-surface border border-orange-200 text-orange-800 text-xs font-medium px-2.5 py-1 rounded-full">
                   {p.name} — {formatNumber(p.qty_produced)}L
                 </span>
               ))}

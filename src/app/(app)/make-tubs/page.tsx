@@ -193,7 +193,7 @@ export default function MakeTubsPage() {
                   className={`px-4 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all touch-manipulation ${
                     selectedSku?.fg_sku_id === s.fg_sku_id
                       ? 'border-pink-500 bg-pink-50 text-pink-700'
-                      : 'border-gray-200 bg-white text-gray-700 hover:border-pink-300'
+                      : 'border-gray-200 bg-surface text-gray-700 hover:border-pink-300'
                   }`}
                 >
                   <span>{s.unit}</span>
@@ -263,7 +263,7 @@ export default function MakeTubsPage() {
                 <div className={`rounded-xl px-3 py-2 text-sm flex items-center gap-2 ${
                   notEnoughPrep
                     ? 'bg-red-100 text-red-700 border border-red-200'
-                    : 'bg-white text-blue-700 border border-blue-200'
+                    : 'bg-surface text-blue-700 border border-blue-200'
                 }`}>
                   {notEnoughPrep
                     ? <AlertTriangle size={14} className="shrink-0" />
@@ -298,7 +298,7 @@ export default function MakeTubsPage() {
                 <span className="text-sm font-semibold text-amber-700 shrink-0">{unitLabel}s</span>
               </div>
               {extraUnits > 0 && (
-                <div className="rounded-xl px-3 py-2 text-sm flex items-center gap-2 bg-white text-amber-700 border border-amber-200">
+                <div className="rounded-xl px-3 py-2 text-sm flex items-center gap-2 bg-surface text-amber-700 border border-amber-200">
                   <Sparkles size={14} className="shrink-0" />
                   <span>+{extraUnits} {unitLabel}{extraUnits !== 1 ? 's' : ''} ({formatNumber(extraLitres)}L) added to FG, no prep deducted</span>
                 </div>

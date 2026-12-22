@@ -145,7 +145,7 @@ export default function TransferPage() {
                 <button
                   onClick={() => handleSelect(s)}
                   className={`w-full text-left px-5 py-4 transition-all touch-manipulation ${
-                    isSelected ? 'bg-orange-50' : 'bg-white hover:bg-gray-50'
+                    isSelected ? 'bg-orange-50' : 'bg-surface hover:bg-gray-50'
                   }`}
                 >
                   <p className="font-bold text-gray-900">{s.product_name}</p>
@@ -171,7 +171,7 @@ export default function TransferPage() {
                     </button>
 
                     {/* Advanced: specific amount */}
-                    <details className="border border-orange-200 rounded-2xl overflow-hidden bg-white">
+                    <details className="border border-orange-200 rounded-2xl overflow-hidden bg-surface">
                       <summary className="px-4 py-3 cursor-pointer text-gray-500 text-sm font-medium hover:bg-gray-50 flex items-center gap-2">
                         <ChevronDown size={16} />
                         Transfer a specific amount instead (Advanced)

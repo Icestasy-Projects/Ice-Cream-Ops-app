@@ -386,7 +386,7 @@ export default function ReceivePage() {
         {TABS.map(t => (
           <button key={t.key} onClick={() => { setTab(t.key); setPlaceSuccess(false); }}
             className={`flex-1 py-2.5 text-sm font-semibold rounded-xl transition-all touch-manipulation whitespace-nowrap px-3 ${
-              tab === t.key ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+              tab === t.key ? 'bg-surface text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
             }`}>
             {t.label}
           </button>
@@ -443,7 +443,7 @@ export default function ReceivePage() {
                 onFocus={() => setShowDropdown(true)}
                 onBlur={() => setTimeout(() => setShowDropdown(false), 150)} />
               {showDropdown && search && (
-                <div className="absolute top-full left-0 right-0 bg-white rounded-2xl shadow-xl border border-gray-100 mt-1 overflow-hidden z-20">
+                <div className="absolute top-full left-0 right-0 bg-surface rounded-2xl shadow-xl border border-gray-100 mt-1 overflow-hidden z-20">
                   {filtered.length === 0 ? (
                     <p className="p-4 text-gray-500 text-sm">No results for &quot;{search}&quot;</p>
                   ) : filtered.map(i => (
@@ -762,7 +762,7 @@ export default function ReceivePage() {
                   </thead>
                   <tbody className="divide-y divide-gray-50">
                     {filteredExpenseRows.map((row, idx) => (
-                      <tr key={row.rm_item_id} className={idx % 2 === 0 ? 'bg-white hover:bg-orange-50' : 'bg-gray-50/50 hover:bg-orange-50'}>
+                      <tr key={row.rm_item_id} className={idx % 2 === 0 ? 'bg-surface hover:bg-orange-50' : 'bg-gray-50/50 hover:bg-orange-50'}>
                         <td className="px-4 py-2.5 font-semibold text-gray-900 sticky left-0 bg-inherit z-10 truncate max-w-[140px]">{row.name}</td>
                         <td className="px-3 py-2.5 text-center text-gray-400">{row.unit}</td>
                         {expenseMonths.map(m => (

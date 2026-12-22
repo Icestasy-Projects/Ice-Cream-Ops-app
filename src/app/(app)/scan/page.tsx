@@ -295,7 +295,7 @@ export default function ScanPage() {
                       ? type === 'wastage'
                         ? 'border-red-500 bg-red-50 text-red-800'
                         : 'border-teal-500 bg-teal-50 text-teal-800'
-                      : 'border-gray-200 bg-white text-gray-700 hover:border-teal-200'
+                      : 'border-gray-200 bg-surface text-gray-700 hover:border-teal-200'
                   }`}
                 >
                   {label}
@@ -317,7 +317,7 @@ export default function ScanPage() {
                     className={`px-3 py-2 rounded-xl border-2 text-sm font-semibold transition-all ${
                       wastageReason === r
                         ? 'border-red-500 bg-red-50 text-red-800'
-                        : 'border-gray-200 bg-white text-gray-700'
+                        : 'border-gray-200 bg-surface text-gray-700'
                     }`}
                   >
                     {r}

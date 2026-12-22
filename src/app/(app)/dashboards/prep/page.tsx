@@ -214,7 +214,7 @@ export default function PrepDashboard() {
           placeholder="Search flavour..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-white"
+          className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-surface"
         />
       </div>
 
@@ -236,7 +236,7 @@ export default function PrepDashboard() {
                   <SortTh col="status" label="Status" sort={sort} onSort={toggleSort} align="center" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50 bg-white">
+              <tbody className="divide-y divide-gray-50 bg-surface">
                 {filtered.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="text-center text-gray-400 py-10 text-sm">No results found.</td>

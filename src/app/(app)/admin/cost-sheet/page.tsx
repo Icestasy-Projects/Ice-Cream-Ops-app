@@ -320,7 +320,7 @@ export default function CostSheetPage() {
       <div className="flex gap-1 bg-gray-100 rounded-xl p-1 w-fit">
         {(['sheet', 'import', 'rm-expenses'] as Tab[]).map(t => (
           <button key={t} onClick={() => setTab(t)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${tab === t ? 'bg-white shadow text-gray-900' : 'text-gray-500 hover:text-gray-700'}`}>
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${tab === t ? 'bg-surface shadow text-gray-900' : 'text-gray-500 hover:text-gray-700'}`}>
             {t === 'sheet' ? 'Cost Sheet' : t === 'import' ? 'Import CSV' : 'RM Expenses'}
           </button>
         ))}
@@ -524,7 +524,7 @@ export default function CostSheetPage() {
                                     <td className="px-4 py-2">
                                       <select value={addRow.purpose}
                                         onChange={e => setAddingRow(prev => ({ ...prev, [key]: { ...prev[key], purpose: e.target.value } }))}
-                                        className="border border-orange-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-orange-400 bg-white">
+                                        className="border border-orange-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-orange-400 bg-surface">
                                         {['Mix', 'Topping', 'Packaging', 'Other'].map(p => <option key={p}>{p}</option>)}
                                       </select>
                                     </td>
@@ -677,7 +677,7 @@ export default function CostSheetPage() {
       {/* ADD FLAVOUR MODAL */}
       {showAddFlavour && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 space-y-4">
+          <div className="bg-surface rounded-2xl shadow-xl w-full max-w-sm p-6 space-y-4">
             <h3 className="font-bold text-gray-900 text-lg">Add Flavour to Cost Sheet</h3>
             <div>
               <label className="label-text block mb-1">Flavour</label>

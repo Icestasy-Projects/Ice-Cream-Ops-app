@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { Eye, EyeOff, Lock } from 'lucide-react';
+import { Eye, EyeOff, Lock, IceCream } from 'lucide-react';
 
 export default function ChangePasswordPage() {
   const router = useRouter();
@@ -45,18 +45,18 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-orange-50 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-canvas flex items-center justify-center px-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2">
-          <span className="text-5xl">🍦</span>
-          <h1 className="text-2xl font-bold text-gray-900">Set Your Password</h1>
+          <span className="w-16 h-16 mx-auto mb-2 rounded-2xl bg-brand-600 flex items-center justify-center text-white shadow-[0_10px_24px_-10px_rgb(var(--plum-600)/.8)]"><IceCream size={30} strokeWidth={1.8} /></span>
+          <h1 className="page-title">Set your password</h1>
           <p className="text-gray-500 text-sm">Welcome! Please set a secure password before continuing.</p>
         </div>
 
-        <div className="bg-white rounded-3xl shadow-sm border border-orange-100 p-6 space-y-4">
-          <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3">
-            <Lock size={16} className="text-amber-600 shrink-0" />
-            <p className="text-amber-800 text-sm">Your account was created with a temporary password. Set a new one to continue.</p>
+        <div className="bg-surface rounded-[20px] border border-gray-200 p-6 space-y-4">
+          <div className="flex items-center gap-3 bg-amber-100 rounded-2xl px-4 py-3">
+            <Lock size={16} className="text-amber-700 shrink-0" />
+            <p className="text-amber-700 text-sm font-semibold">Your account was created with a temporary password. Set a new one to continue.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">

@@ -95,7 +95,7 @@ function CreateSkuModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center" onClick={onClose}>
       <div className="absolute inset-0 bg-black/40" />
-      <div className="relative bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4 space-y-4" onClick={e => e.stopPropagation()}>
+      <div className="relative bg-surface rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4 space-y-4" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-gray-900">Add SKU for <span className="text-indigo-600">{flavourName}</span></h2>
           <button onClick={onClose}><X size={20} className="text-gray-400" /></button>
@@ -105,7 +105,7 @@ function CreateSkuModal({
           <div>
             <label className="block text-xs font-semibold text-gray-500 mb-1">FG Product</label>
             <select value={selectedFgSkuId} onChange={e => handleFgSelect(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 bg-white" autoFocus>
+              className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 bg-surface" autoFocus>
               <option value="">— select FG product —</option>
               {fgStock.slice().sort((a, b) => a.product_name.localeCompare(b.product_name)).map(s => (
                 <option key={s.fg_sku_id} value={s.fg_sku_id}>
@@ -118,7 +118,7 @@ function CreateSkuModal({
           <div>
             <label className="block text-xs font-semibold text-gray-500 mb-1">Pack Format</label>
             <select value={packFormatId} onChange={e => setPackFormatId(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 bg-white">
+              className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 bg-surface">
               <option value="">— select format —</option>
               {packFormats.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => (
                 <option key={p.id} value={p.id}>{p.name} ({p.unit_volume_ml}ml × {p.units_per_pack})</option>
@@ -259,7 +259,7 @@ export default function FlavourAlignmentPage() {
       {/* Summary tiles */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: 'Total Flavours', value: summary.total_flavours, cls: 'bg-white border-gray-100 text-gray-900' },
+          { label: 'Total Flavours', value: summary.total_flavours, cls: 'bg-surface border-gray-100 text-gray-900' },
           { label: 'Fully Linked', value: summary.ok, cls: 'bg-green-50 border-green-100 text-green-700' },
           { label: 'No Sales SKU', value: summary.no_sales_sku, cls: 'bg-amber-50 border-amber-100 text-amber-700' },
           { label: 'No Prep Product', value: summary.no_prep, cls: 'bg-red-50 border-red-100 text-red-700' },
@@ -402,7 +402,7 @@ export default function FlavourAlignmentPage() {
 
               {/* Expanded detail */}
               {isOpen && (
-                <div className="border-t border-gray-100 px-4 py-4 bg-white space-y-4">
+                <div className="border-t border-gray-100 px-4 py-4 bg-surface space-y-4">
                   {/* Production side */}
                   <div>
                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">Production (prep_products)</p>
