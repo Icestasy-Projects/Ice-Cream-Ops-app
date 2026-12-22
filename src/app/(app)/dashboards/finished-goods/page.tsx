@@ -455,7 +455,7 @@ export default function FinishedGoodsDashboard() {
     });
   }, [enriched, search, filterStatus]);
 
-  const EXCLUDED_UNITS = new Set(['B2B Add-On', 'Extras', '50 ml Samples']);
+  const EXCLUDED_UNITS = new Set(['B2B Add-On', 'Extras', '50 ml Samples', '150ml', '500ml']);
 
   const grouped = useMemo(() => {
     const g: Record<string, FgItem[]> = {};
@@ -464,7 +464,7 @@ export default function FinishedGoodsDashboard() {
       if (!g[item.unit]) g[item.unit] = [];
       g[item.unit].push(item);
     }
-    const ORDER = ['4L Bulk', '12 Square', '50ml Samples'];
+    const ORDER = ['4L Bulk', '12 Cups', '12 Square', '50ml Samples'];
     return Object.entries(g).sort(([a], [b]) => {
       const ai = ORDER.indexOf(a), bi = ORDER.indexOf(b);
       if (ai === -1 && bi === -1) return a.localeCompare(b);
