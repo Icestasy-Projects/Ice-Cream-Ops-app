@@ -5,10 +5,10 @@ import { createClient } from '@/lib/supabase';
 import { useUser } from '@/hooks/useUser';
 import { useRole } from '@/hooks/useRole';
 import { getNavItemsForRole, ROLE_LABELS } from '@/lib/roles';
-import { Home, Package, Beaker, ArrowRight, Box, Truck, LogOut, Menu, X, Users, FlaskConical, Scissors, IceCream, ClipboardList, Link2, GitMerge, Trash2, DollarSign, AlertTriangle, QrCode, Warehouse, Layers } from 'lucide-react';
+import { Home, Package, Beaker, ArrowRight, Box, Truck, LogOut, KeyRound, Menu, X, Users, FlaskConical, Scissors, IceCream, ClipboardList, Link2, GitMerge, Trash2, DollarSign, AlertTriangle, QrCode, Warehouse, Layers } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
-import ThemeToggle from '@/components/ThemeToggle';
+import UserMenu from '@/components/UserMenu';
 
 const ICON_MAP: Record<string, React.ElementType> = {
   '/receive': Package,
@@ -106,20 +106,12 @@ export default function NavBar() {
           ))}
         </nav>
 
-        <div className="rail-foot">
-          <div className="rail-user">
-            <span className="avatar">{initials}</span>
-            <span className="min-w-0">
-              <span className="block truncate font-bold text-sm">{displayName}</span>
-              <small>{role ? ROLE_LABELS[role] : ''}</small>
-            </span>
-          </div>
-          <ThemeToggle className="rail-link w-full" label />
-          <button type="button" onClick={handleSignOut} className="rail-link w-full">
-            <LogOut size={19} /> Sign out
-          </button>
-        </div>
       </aside>
+
+      {/* Desktop: user menu in the top-right corner */}
+      <div className="deskbar">
+        <UserMenu initials={initials} displayName={displayName} roleLabel={role ? ROLE_LABELS[role] : ''} onSignOut={handleSignOut} />
+      </div>
 
       {/* Phone: slim top bar + bottom tab bar */}
       <header className="topbar">
@@ -127,8 +119,7 @@ export default function NavBar() {
           <img src="/logo1.jpeg" alt="" />
           <strong>Icestasy Ops</strong>
         </Link>
-        <ThemeToggle />
-        <button type="button" className="avatar" onClick={() => setSheetOpen(true)} aria-label="Open menu">{initials}</button>
+        <UserMenu initials={initials} displayName={displayName} roleLabel={role ? ROLE_LABELS[role] : ''} onSignOut={handleSignOut} compact />
       </header>
 
       <nav className="tabbar" aria-label="Quick navigation">
@@ -178,7 +169,10 @@ export default function NavBar() {
                 })}
               </div>
             ))}
-            <button type="button" onClick={handleSignOut} className="sheet-link w-full mt-3 text-red-600">
+            <Link href="/change-password" className="sheet-link mt-3">
+              <KeyRound size={20} /> Change password
+            </Link>
+            <button type="button" onClick={handleSignOut} className="sheet-link w-full text-red-600">
               <LogOut size={20} /> Sign out
             </button>
           </div>
