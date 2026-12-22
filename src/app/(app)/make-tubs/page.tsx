@@ -63,7 +63,8 @@ export default function MakeTubsPage() {
     Array.from(new Set(skus.map(s => s.product_name))).sort(), [skus]);
 
   const flavourSkus = useMemo(() =>
-    skus.filter(s => s.product_name === selectedFlavour && PRODUCTION_FORMATS.includes(s.unit)),
+    skus.filter(s => s.product_name === selectedFlavour && PRODUCTION_FORMATS.includes(s.unit))
+      .sort((a, b) => PRODUCTION_FORMATS.indexOf(a.unit) - PRODUCTION_FORMATS.indexOf(b.unit)),
     [skus, selectedFlavour] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
