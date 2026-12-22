@@ -49,15 +49,16 @@ export default function NavBar() {
   const { role } = useRole();
   const supabase = createClient();
   const [sheetOpen, setSheetOpen] = useState(false);
-  // Groups the person has folded away; remembered in this browser.
-  const [collapsed, setCollapsed] = useState<string[]>([]);
+  // Groups start folded; the ones a person opens are remembered in this browser.
+  const [openGroups, setOpenGroups] = useState<string[]>([]);
   useEffect(() => {
-    try { setCollapsed(JSON.parse(localStorage.getItem('ops_nav_collapsed') || '[]')); } catch { /* ignore */ }
+    try { setOpenGroups(JSON.parse(localStorage.getItem('ops_nav_open') || '[]')); } catch { /* ignore */ }
   }, []);
+  const isCollapsed = (g: string) => !openGroups.includes(g);
   const toggleGroup = (g: string) => {
-    setCollapsed(prev => {
+    setOpenGroups(prev => {
       const next = prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g];
-      try { localStorage.setItem('ops_nav_collapsed', JSON.stringify(next)); } catch { /* ignore */ }
+      try { localStorage.setItem('ops_nav_open', JSON.stringify(next)); } catch { /* ignore */ }
       return next;
     });
   };
@@ -107,19 +108,19 @@ export default function NavBar() {
             <div key={group}>
               <button
                 type="button"
-                className={cn('rail-group', collapsed.includes(group) && items.some(i => i.href === pathname) && 'has-active')}
+                className={cn('rail-group', isCollapsed(group) && items.some(i => i.href === pathname) && 'has-active')}
                 onClick={() => toggleGroup(group)}
-                aria-expanded={!collapsed.includes(group)}
+                aria-expanded={!isCollapsed(group)}
               >
                 {group}
-                <ChevronDown size={14} className={cn('chev', collapsed.includes(group) && 'closed')} />
+                <ChevronDown size={14} className={cn('chev', isCollapsed(group) && 'closed')} />
               </button>
-              <div className={cn('fold', collapsed.includes(group) && 'closed')}>
+              <div className={cn('fold', isCollapsed(group) && 'closed')}>
                 <div className="fold-inner">
                   {items.map(({ href, label }) => {
                     const Icon = ICON_MAP[href] || Box;
                     return (
-                      <Link key={href} href={href} className={cn('rail-link', pathname === href && 'active')} tabIndex={collapsed.includes(group) ? -1 : undefined}>
+                      <Link key={href} href={href} className={cn('rail-link', pathname === href && 'active')} tabIndex={isCollapsed(group) ? -1 : undefined}>
                         <Icon size={19} /> {label}
                       </Link>
                     );
@@ -184,19 +185,19 @@ export default function NavBar() {
               <div key={group}>
                 <button
                   type="button"
-                  className={cn('sheet-group', collapsed.includes(group) && items.some(i => i.href === pathname) && 'has-active')}
+                  className={cn('sheet-group', isCollapsed(group) && items.some(i => i.href === pathname) && 'has-active')}
                   onClick={() => toggleGroup(group)}
-                  aria-expanded={!collapsed.includes(group)}
+                  aria-expanded={!isCollapsed(group)}
                 >
                   {group}
-                  <ChevronDown size={14} className={cn('chev', collapsed.includes(group) && 'closed')} />
+                  <ChevronDown size={14} className={cn('chev', isCollapsed(group) && 'closed')} />
                 </button>
-                <div className={cn('fold', collapsed.includes(group) && 'closed')}>
+                <div className={cn('fold', isCollapsed(group) && 'closed')}>
                   <div className="fold-inner">
                     {items.map(({ href, label }) => {
                       const Icon = ICON_MAP[href] || Box;
                       return (
-                        <Link key={href} href={href} className={cn('sheet-link', pathname === href && 'active')} tabIndex={collapsed.includes(group) ? -1 : undefined}>
+                        <Link key={href} href={href} className={cn('sheet-link', pathname === href && 'active')} tabIndex={isCollapsed(group) ? -1 : undefined}>
                           <Icon size={20} /> {label}
                         </Link>
                       );
