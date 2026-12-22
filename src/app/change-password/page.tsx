@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { Eye, EyeOff, Lock, IceCream } from 'lucide-react';
+import { Eye, EyeOff, Lock } from 'lucide-react';
 
 export default function ChangePasswordPage() {
   const router = useRouter();
@@ -48,7 +48,7 @@ export default function ChangePasswordPage() {
     <div className="min-h-screen bg-canvas flex items-center justify-center px-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2">
-          <span className="w-16 h-16 mx-auto mb-2 rounded-2xl bg-brand-600 flex items-center justify-center text-white shadow-[0_10px_24px_-10px_rgb(var(--plum-600)/.8)]"><IceCream size={30} strokeWidth={1.8} /></span>
+          <img src="/logo1.png" alt="Icestasy Projects" className="w-36 mx-auto mb-3 rounded-[22px] bg-white border border-gray-200 px-4 py-3.5 object-contain" />
           <h1 className="page-title">Set your password</h1>
           <p className="text-gray-500 text-sm">Welcome! Please set a secure password before continuing.</p>
         </div>
