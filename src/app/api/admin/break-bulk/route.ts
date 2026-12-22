@@ -6,9 +6,12 @@ import { NextRequest, NextResponse } from 'next/server';
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://acngdpcpxburkzqxjpbf.supabase.co';
 
-// pack_type: '12sq' = 12×150ml = 1800ml per pack; 'sample' = 50ml per unit
+// pack_type: '12sq' = 12×150ml = 1800ml per pack; '500ml' / '150ml' = single B2C units;
+// 'sample' = 50ml per unit
 const PACK_MATCHER: Record<string, { unit_volume_ml: number; units_per_pack: number; is_sample: boolean }> = {
   '12sq':   { unit_volume_ml: 150, units_per_pack: 12, is_sample: false },
+  '500ml':  { unit_volume_ml: 500, units_per_pack: 1,  is_sample: false },
+  '150ml':  { unit_volume_ml: 150, units_per_pack: 1,  is_sample: false },
   'sample': { unit_volume_ml: 50,  units_per_pack: 1,  is_sample: true  },
 };
 

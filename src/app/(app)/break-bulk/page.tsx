@@ -14,12 +14,15 @@ interface FgSku {
   qty_on_hand: number;
 }
 
-type PackType = '12sq' | 'sample';
+type PackType = '12sq' | '500ml' | '150ml' | 'sample';
 
-const PACK_CONFIG: Record<PackType, { label: string; ml: number; unit: string }> = {
-  '12sq':   { label: '12 Cups (150ml each)', ml: 1800, unit: 'pack' },
-  'sample': { label: 'Sample (50ml)',            ml: 50,   unit: 'unit' },
+const PACK_CONFIG: Record<PackType, { label: string; title: string; short: string; per: string; ml: number; unit: string }> = {
+  '12sq':   { label: '12 Cups (150ml each)', title: '12 Cups',  short: '12-Cup Packs', per: 'packs × 150ml each', ml: 1800, unit: 'pack' },
+  '500ml':  { label: '500ml tub',            title: '500ml',    short: '500ml Tubs',   per: 'tubs × 500ml each',  ml: 500,  unit: 'unit' },
+  '150ml':  { label: '150ml cup',            title: '150ml',    short: '150ml Cups',   per: 'cups × 150ml each',  ml: 150,  unit: 'unit' },
+  'sample': { label: 'Sample (50ml)',        title: 'Samples',  short: 'Samples',      per: 'units × 50ml each',  ml: 50,   unit: 'unit' },
 };
+const PACK_ORDER: PackType[] = ['12sq', '500ml', '150ml', 'sample'];
 
 function calcOutput(tubs: number, packMl: number) {
   return tubs > 0 ? Math.floor((tubs * 4000) / packMl) : 0;
@@ -68,8 +71,6 @@ export default function BreakBulkPage() {
   }
 
   const tubsNum = parseFloat(tubsToBreak) || 0;
-  const sq12Out = calcOutput(tubsNum, PACK_CONFIG['12sq'].ml);
-  const sampleOut = calcOutput(tubsNum, PACK_CONFIG['sample'].ml);
 
   async function handleSubmit() {
     if (!selected) { toast.error('Select a bulk SKU to break.'); return; }
@@ -116,7 +117,7 @@ export default function BreakBulkPage() {
       <ScreenHeader
         icon={PackageOpen} iconColor="text-blue-500"
         title="Break Bulk"
-        description="Open 4L bulk tubs to produce 12-cup packs or 50ml samples."
+        description="Open 4L bulk tubs to produce 12-cup packs, 500ml tubs, 150ml cups or 50ml samples."
       />
 
       {lastResult && (
@@ -190,32 +191,27 @@ export default function BreakBulkPage() {
 
                     {tubsNum > 0 && (
                       <div className="grid grid-cols-2 gap-3">
-                        <div
-                          className={`rounded-2xl border-2 p-4 space-y-1 cursor-pointer transition-all touch-manipulation ${
-                            packType === '12sq' ? 'border-brand-500 bg-white' : 'border-gray-200 bg-white hover:border-orange-200'
-                          }`}
-                          onClick={() => setPackType('12sq')}
-                        >
-                          <p className="text-xs font-bold text-gray-500 uppercase tracking-wide">12 Cups</p>
-                          <p className="text-2xl font-bold text-gray-900">{sq12Out}</p>
-                          <p className="text-xs text-gray-500">packs × 150ml each</p>
-                          {(tubsNum * 4000) % PACK_CONFIG['12sq'].ml !== 0 && (
-                            <p className="text-xs text-amber-500">{formatNumber(((tubsNum * 4000) % PACK_CONFIG['12sq'].ml) / 1000)}L waste</p>
-                          )}
-                        </div>
-                        <div
-                          className={`rounded-2xl border-2 p-4 space-y-1 cursor-pointer transition-all touch-manipulation ${
-                            packType === 'sample' ? 'border-brand-500 bg-white' : 'border-gray-200 bg-white hover:border-orange-200'
-                          }`}
-                          onClick={() => setPackType('sample')}
-                        >
-                          <p className="text-xs font-bold text-gray-500 uppercase tracking-wide">Samples</p>
-                          <p className="text-2xl font-bold text-gray-900">{sampleOut}</p>
-                          <p className="text-xs text-gray-500">units × 50ml each</p>
-                          {(tubsNum * 4000) % PACK_CONFIG['sample'].ml !== 0 && (
-                            <p className="text-xs text-amber-500">{formatNumber(((tubsNum * 4000) % PACK_CONFIG['sample'].ml) / 1000)}L waste</p>
-                          )}
-                        </div>
+                        {PACK_ORDER.map(pt => {
+                          const cfg = PACK_CONFIG[pt];
+                          const out = calcOutput(tubsNum, cfg.ml);
+                          const wasteMl = (tubsNum * 4000) % cfg.ml;
+                          return (
+                            <div
+                              key={pt}
+                              className={`rounded-2xl border-2 p-4 space-y-1 cursor-pointer transition-all touch-manipulation ${
+                                packType === pt ? 'border-brand-500 bg-white' : 'border-gray-200 bg-white hover:border-orange-200'
+                              }`}
+                              onClick={() => setPackType(pt)}
+                            >
+                              <p className="text-xs font-bold text-gray-500 uppercase tracking-wide">{cfg.title}</p>
+                              <p className="text-2xl font-bold text-gray-900">{out}</p>
+                              <p className="text-xs text-gray-500">{cfg.per}</p>
+                              {wasteMl !== 0 && (
+                                <p className="text-xs text-amber-500">{formatNumber(wasteMl / 1000)}L waste</p>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
 
@@ -227,7 +223,7 @@ export default function BreakBulkPage() {
                       >
                         {submitting
                           ? 'Processing...'
-                          : `Break ${tubsNum} Tub${tubsNum !== 1 ? 's' : ''} → ${packType === '12sq' ? `${sq12Out} × 12-Cup Packs` : `${sampleOut} × Samples`}`
+                          : `Break ${tubsNum} Tub${tubsNum !== 1 ? 's' : ''} → ${calcOutput(tubsNum, PACK_CONFIG[packType].ml)} × ${PACK_CONFIG[packType].short}`
                         }
                       </button>
                     )}
