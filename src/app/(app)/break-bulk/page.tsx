@@ -17,7 +17,7 @@ interface FgSku {
 type PackType = '12sq' | 'sample';
 
 const PACK_CONFIG: Record<PackType, { label: string; ml: number; unit: string }> = {
-  '12sq':   { label: '12 Squares (150ml each)', ml: 1800, unit: 'pack' },
+  '12sq':   { label: '12 Cups (150ml each)', ml: 1800, unit: 'pack' },
   'sample': { label: 'Sample (50ml)',            ml: 50,   unit: 'unit' },
 };
 
@@ -116,7 +116,7 @@ export default function BreakBulkPage() {
       <ScreenHeader
         icon={PackageOpen} iconColor="text-blue-500"
         title="Break Bulk"
-        description="Open 4L bulk tubs to produce 12-square packs or 50ml samples."
+        description="Open 4L bulk tubs to produce 12-cup packs or 50ml samples."
       />
 
       {lastResult && (
@@ -196,7 +196,7 @@ export default function BreakBulkPage() {
                           }`}
                           onClick={() => setPackType('12sq')}
                         >
-                          <p className="text-xs font-bold text-gray-500 uppercase tracking-wide">12 Squares</p>
+                          <p className="text-xs font-bold text-gray-500 uppercase tracking-wide">12 Cups</p>
                           <p className="text-2xl font-bold text-gray-900">{sq12Out}</p>
                           <p className="text-xs text-gray-500">packs × 150ml each</p>
                           {(tubsNum * 4000) % PACK_CONFIG['12sq'].ml !== 0 && (
@@ -227,7 +227,7 @@ export default function BreakBulkPage() {
                       >
                         {submitting
                           ? 'Processing...'
-                          : `Break ${tubsNum} Tub${tubsNum !== 1 ? 's' : ''} → ${packType === '12sq' ? `${sq12Out} × 12-Square Packs` : `${sampleOut} × Samples`}`
+                          : `Break ${tubsNum} Tub${tubsNum !== 1 ? 's' : ''} → ${packType === '12sq' ? `${sq12Out} × 12-Cup Packs` : `${sampleOut} × Samples`}`
                         }
                       </button>
                     )}
