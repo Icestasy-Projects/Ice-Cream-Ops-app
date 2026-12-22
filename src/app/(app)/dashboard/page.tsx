@@ -84,8 +84,7 @@ export default function DashboardPage() {
   if (!role) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
-        <span className="text-5xl mb-4">🔒</span>
-        <h2 className="text-xl font-bold text-gray-900 mb-2">No role assigned</h2>
+        <h2 className="font-display text-2xl font-semibold text-gray-900 mb-2">No role assigned</h2>
         <p className="text-gray-500 text-sm max-w-xs">Your account hasn&apos;t been assigned a role yet. Ask your Super Admin to set up your account.</p>
       </div>
     );
@@ -102,84 +101,69 @@ export default function DashboardPage() {
     showFG  ? summary.fgCritical + summary.fgLow : 0,
   ] : []).reduce((a, b) => a + b, 0);
 
+  const stockTiles = [
+    showRM && { href: '/dashboards/raw-materials', icon: Package, label: 'Raw materials', crit: summary?.rmCritical ?? 0, low: summary?.rmLow ?? 0, ok: 'All OK' },
+    showPrep && { href: '/dashboards/prep', icon: Beaker, label: 'Prep and mix', crit: summary?.prepCritical ?? 0, low: summary?.prepLow ?? 0, ok: 'All OK' },
+    showFG && { href: '/dashboards/finished-goods', icon: Box, label: 'Finished goods', crit: summary?.fgCritical ?? 0, low: summary?.fgLow ?? 0, ok: `${formatNumber(summary?.fgOnHand ?? 0)} tubs` },
+  ].filter(Boolean) as { href: string; icon: React.ElementType; label: string; crit: number; low: number; ok: string }[];
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">{greeting}, {displayName}! 👋</h1>
-        <p className="text-gray-500 mt-1">What would you like to do today?</p>
+        <h1 className="page-title">{greeting}, {displayName}</h1>
+        <p className="text-gray-500 mt-2 text-[15px]">What would you like to do today?</p>
       </div>
 
       {relevantAlerts > 0 && (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3">
-          <AlertTriangle className="text-amber-600 shrink-0" size={22} />
+        <div className="bg-amber-100 text-amber-700 rounded-[20px] px-5 py-4 flex items-center gap-3.5">
+          <AlertTriangle className="shrink-0" size={22} />
           <div>
-            <p className="font-semibold text-amber-800">{relevantAlerts} item{relevantAlerts > 1 ? 's' : ''} need attention</p>
-            <p className="text-amber-600 text-sm">Check the dashboards below for details.</p>
+            <p className="font-bold">{relevantAlerts} item{relevantAlerts > 1 ? 's' : ''} need attention</p>
+            <p className="text-sm opacity-80">Open a stock card below to see which.</p>
           </div>
         </div>
       )}
 
-      {/* Stock overview cards — shown only for relevant dashboards */}
-      {!summaryLoading && summary && (showRM || showPrep || showFG) && (
+      {!summaryLoading && summary && stockTiles.length > 0 && (
         <section>
-          <h2 className="text-lg font-bold text-gray-700 mb-3">Stock Overview</h2>
-          <div className={`grid gap-2 sm:gap-3 ${[showRM, showPrep, showFG].filter(Boolean).length === 3 ? 'grid-cols-3' : [showRM, showPrep, showFG].filter(Boolean).length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-            {showRM && (
-              <Link href="/dashboards/raw-materials"
-                className="card hover:shadow-md transition-all touch-manipulation text-center space-y-1 p-3 sm:p-4">
-                <Package size={22} className="mx-auto text-orange-500" />
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide leading-tight">Raw Materials</p>
-                {summary.rmCritical > 0 ? (
-                  <p className="text-sm font-bold text-red-600">{summary.rmCritical} Critical</p>
-                ) : summary.rmLow > 0 ? (
-                  <p className="text-sm font-bold text-amber-600">{summary.rmLow} Low</p>
-                ) : (
-                  <p className="text-sm font-bold text-green-600">All OK</p>
-                )}
-              </Link>
-            )}
-            {showPrep && (
-              <Link href="/dashboards/prep"
-                className="card hover:shadow-md transition-all touch-manipulation text-center space-y-1 p-3 sm:p-4">
-                <Beaker size={22} className="mx-auto text-purple-500" />
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Prep / Mix</p>
-                {summary.prepCritical > 0 ? (
-                  <p className="text-sm font-bold text-red-600">{summary.prepCritical} Critical</p>
-                ) : summary.prepLow > 0 ? (
-                  <p className="text-sm font-bold text-amber-600">{summary.prepLow} Low</p>
-                ) : (
-                  <p className="text-sm font-bold text-green-600">All OK</p>
-                )}
-              </Link>
-            )}
-            {showFG && (
-              <Link href="/dashboards/finished-goods"
-                className="card hover:shadow-md transition-all touch-manipulation text-center space-y-1 p-3 sm:p-4">
-                <Box size={22} className="mx-auto text-pink-500" />
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Finished Goods</p>
-                {summary.fgCritical > 0 ? (
-                  <p className="text-sm font-bold text-red-600">{summary.fgCritical} Critical</p>
-                ) : summary.fgLow > 0 ? (
-                  <p className="text-sm font-bold text-amber-600">{summary.fgLow} Low</p>
-                ) : (
-                  <p className="text-sm font-bold text-green-600">{formatNumber(summary.fgOnHand)} tubs</p>
-                )}
-              </Link>
-            )}
+          <h2 className="font-display text-xl font-semibold text-gray-900 mb-3">Stock</h2>
+          <div className={`grid gap-3 ${stockTiles.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : stockTiles.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
+            {stockTiles.map(t => {
+              const Icon = t.icon;
+              const tone = t.crit > 0 ? 'text-red-600' : t.low > 0 ? 'text-amber-700' : 'text-green-700';
+              const value = t.crit > 0 ? `${t.crit} critical` : t.low > 0 ? `${t.low} low` : t.ok;
+              return (
+                <Link key={t.href} href={t.href}
+                  className="card flex items-center gap-4 hover:border-brand-300 hover:-translate-y-0.5 transition-all touch-manipulation !p-4 sm:!p-5">
+                  <span className="shrink-0 w-12 h-12 rounded-2xl bg-brand-100 flex items-center justify-center">
+                    <Icon size={22} className="text-brand-600" strokeWidth={1.8} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-bold text-gray-500">{t.label}</span>
+                    <span className={`block stat-num text-2xl leading-tight ${tone}`}>{value}</span>
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </section>
       )}
 
       <section>
-        <h2 className="text-lg font-bold text-gray-700 mb-3">Operations</h2>
-        <div className="grid grid-cols-3 gap-3">
+        <h2 className="font-display text-xl font-semibold text-gray-900 mb-3">Do something</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {actions.map(a => {
             const Icon = a.icon;
             return (
               <Link key={a.href} href={a.href}
-                className={`card border ${a.color} hover:shadow-md transition-all touch-manipulation flex flex-col items-center gap-2 py-4 text-center`}>
-                <Icon size={24} className={a.iconColor} strokeWidth={1.7} />
-                <p className="text-xs font-bold text-gray-700 leading-tight">{a.label}</p>
+                className="card flex items-center gap-3.5 hover:border-brand-300 hover:-translate-y-0.5 transition-all touch-manipulation !p-4">
+                <span className="shrink-0 w-11 h-11 rounded-xl bg-brand-100 flex items-center justify-center">
+                  <Icon size={21} className="text-brand-600" strokeWidth={1.8} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-bold text-gray-900 leading-tight">{a.label}</span>
+                  <span className="hidden sm:block text-xs text-gray-500 mt-0.5 leading-snug">{a.desc}</span>
+                </span>
               </Link>
             );
           })}
@@ -188,23 +172,21 @@ export default function DashboardPage() {
 
       {role === 'super_admin' && (
         <section>
-          <h2 className="text-lg font-bold text-gray-700 mb-3">Admin</h2>
-          <div className="grid grid-cols-3 gap-3">
-            <Link href="/admin/flavours"
-              className="card hover:shadow-md transition-all touch-manipulation flex flex-col items-center gap-2 py-4 text-center">
-              <FlaskConical size={22} className="text-brand-600" />
-              <p className="text-xs font-bold text-gray-700 leading-tight">Manage Flavours</p>
-            </Link>
-            <Link href="/admin/rm-items"
-              className="card hover:shadow-md transition-all touch-manipulation flex flex-col items-center gap-2 py-4 text-center">
-              <Package size={22} className="text-orange-500" />
-              <p className="text-xs font-bold text-gray-700 leading-tight">Manage Ingredients</p>
-            </Link>
-            <Link href="/admin/users"
-              className="card hover:shadow-md transition-all touch-manipulation flex flex-col items-center gap-2 py-4 text-center">
-              <Users size={22} className="text-blue-500" />
-              <p className="text-xs font-bold text-gray-700 leading-tight">Manage Employees</p>
-            </Link>
+          <h2 className="font-display text-xl font-semibold text-gray-900 mb-3">Admin</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {[
+              { href: '/admin/flavours', icon: FlaskConical, label: 'Manage flavours' },
+              { href: '/admin/rm-items', icon: Package, label: 'Manage ingredients' },
+              { href: '/admin/users', icon: Users, label: 'Manage employees' },
+            ].map(({ href, icon: Icon, label }) => (
+              <Link key={href} href={href}
+                className="card flex items-center gap-3.5 hover:border-brand-300 hover:-translate-y-0.5 transition-all touch-manipulation !p-4">
+                <span className="shrink-0 w-11 h-11 rounded-xl bg-brand-100 flex items-center justify-center">
+                  <Icon size={21} className="text-brand-600" strokeWidth={1.8} />
+                </span>
+                <span className="text-[15px] font-bold text-gray-900 leading-tight">{label}</span>
+              </Link>
+            ))}
           </div>
         </section>
       )}

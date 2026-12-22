@@ -44,13 +44,13 @@ function StatusBadge({ status }: { status: StatusType }) {
 
 type SortCol = 'name' | 'onhand' | 'weekly' | 'threshold' | 'status';
 
-function SortTh({ col, label, sort, onSort, align = 'right' }: {
+function SortTh({ col, label, sort, onSort, align = 'right', className = '' }: {
   col: SortCol; label: string; sort: { col: SortCol; asc: boolean };
-  onSort: (c: SortCol) => void; align?: 'left' | 'right' | 'center';
+  onSort: (c: SortCol) => void; align?: 'left' | 'right' | 'center'; className?: string;
 }) {
   const active = sort.col === col;
   return (
-    <th onClick={() => onSort(col)} className={`px-4 py-2 text-xs font-semibold text-gray-500 cursor-pointer select-none hover:text-gray-800 whitespace-nowrap text-${align}`}>
+    <th onClick={() => onSort(col)} className={`px-4 py-2 text-xs font-semibold text-gray-500 cursor-pointer select-none hover:text-gray-800 whitespace-nowrap text-${align} ${className}`}>
       <span className="inline-flex items-center gap-1">
         {align === 'right' && (active ? (sort.asc ? '▲' : '▼') : <ChevronsUpDown size={10} className="text-gray-300" />)}
         {label}
@@ -118,9 +118,9 @@ function CalcModal({ skuId, productName, onClose }: {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div className="relative bg-surface rounded-t-3xl sm:rounded-2xl w-full sm:max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
-        <div className="sticky top-0 bg-white border-b border-gray-100 px-5 py-4 flex items-start justify-between gap-3 rounded-t-3xl sm:rounded-t-2xl z-10">
+        <div className="sticky top-0 bg-surface border-b border-gray-100 px-5 py-4 flex items-start justify-between gap-3 rounded-t-3xl sm:rounded-t-2xl z-10">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center shrink-0">
               <Calculator size={18} className="text-indigo-600" />
@@ -338,11 +338,11 @@ function PackSection({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100 bg-white">
+              <tr className="border-b border-gray-100 bg-surface">
                 <SortTh col="name" label="Product" sort={sort} onSort={toggleSort} align="left" />
                 <SortTh col="onhand" label="In Hand" sort={sort} onSort={toggleSort} />
                 <SortTh col="weekly" label="Wkly Req" sort={sort} onSort={toggleSort} />
-                <SortTh col="threshold" label="Threshold" sort={sort} onSort={toggleSort} />
+                <SortTh col="threshold" label="Threshold" sort={sort} onSort={toggleSort} className="hidden sm:table-cell" />
                 <SortTh col="status" label="Status" sort={sort} onSort={toggleSort} align="center" />
               </tr>
             </thead>
@@ -387,7 +387,7 @@ function PackSection({
                       )
                     )}
                   </td>
-                  <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                  <td className="px-4 py-2.5 text-right whitespace-nowrap hidden sm:table-cell">
                     {item.threshold ? (
                       <span className="text-orange-600 font-semibold text-xs">{item.threshold}</span>
                     ) : <span className="text-gray-300 text-xs">—</span>}
@@ -543,7 +543,7 @@ export default function FinishedGoodsDashboard() {
           placeholder="Search product or format..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-white"
+          className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-surface"
         />
       </div>
 

@@ -293,7 +293,7 @@ export default function SkuAlignmentPage() {
         <>
           {/* Summary tiles */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-white border border-gray-100 rounded-2xl p-4 text-center shadow-sm">
+            <div className="bg-surface border border-gray-100 rounded-2xl p-4 text-center shadow-sm">
               <p className="text-2xl font-bold text-gray-900">{data.total}</p>
               <p className="text-xs text-gray-400 mt-0.5">Total SKUs</p>
             </div>
@@ -345,7 +345,7 @@ export default function SkuAlignmentPage() {
 
           {/* View toggle + Refresh */}
           <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex rounded-xl border border-gray-200 overflow-hidden bg-white shadow-sm">
+            <div className="flex rounded-xl border border-gray-200 overflow-hidden bg-surface shadow-sm">
               {(['table', 'map'] as const).map(v => (
                 <button key={v} onClick={() => setView(v)}
                   className={`px-4 py-2 text-sm font-semibold transition-colors ${view === v ? 'bg-indigo-600 text-white' : 'text-gray-600 hover:bg-gray-50'}`}>
@@ -396,7 +396,7 @@ export default function SkuAlignmentPage() {
                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input type="text" placeholder="Search SKU, flavour, format…" value={search}
                   onChange={e => setSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-white" />
+                  className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-surface" />
               </div>
             </div>
           )}
@@ -406,7 +406,7 @@ export default function SkuAlignmentPage() {
             <div className="fixed inset-0 z-50 flex items-center justify-center" onClick={() => setEditing(null)}>
               <div className="absolute inset-0 bg-black/40" />
               <div
-                className="relative bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4 space-y-4"
+                className="relative bg-surface rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4 space-y-4"
                 onClick={e => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between">
@@ -442,7 +442,7 @@ export default function SkuAlignmentPage() {
                         );
                         setEditing(s => s ? { ...s, flavour_id: matchedFlavour?.id || s.flavour_id } : s);
                       }}
-                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 bg-white"
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 bg-surface"
                     >
                       <option value="">— select FG product —</option>
                       {(data?.fg_stock || []).slice().sort((a: any, b: any) => a.product_name.localeCompare(b.product_name)).map((s: any) => (
@@ -459,7 +459,7 @@ export default function SkuAlignmentPage() {
                     <select
                       value={editing.flavour_id}
                       onChange={e => setEditing(s => s ? { ...s, flavour_id: Number(e.target.value) || '' } : s)}
-                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 bg-white"
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 bg-surface"
                     >
                       <option value="">— select flavour —</option>
                       {flavours.sort((a, b) => a.name.localeCompare(b.name)).map(f => (
@@ -473,7 +473,7 @@ export default function SkuAlignmentPage() {
                     <select
                       value={editing.pack_format_id}
                       onChange={e => setEditing(s => s ? { ...s, pack_format_id: Number(e.target.value) || '' } : s)}
-                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 bg-white"
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 bg-surface"
                     >
                       <option value="">— select format —</option>
                       {packFormats.sort((a, b) => a.name.localeCompare(b.name)).map(p => (
@@ -513,7 +513,7 @@ export default function SkuAlignmentPage() {
             <div className="fixed inset-0 z-50 flex items-center justify-center" onClick={() => setRenamingFlavour(null)}>
               <div className="absolute inset-0 bg-black/40" />
               <div
-                className="relative bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4 space-y-4"
+                className="relative bg-surface rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4 space-y-4"
                 onClick={e => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between">
@@ -595,12 +595,12 @@ export default function SkuAlignmentPage() {
                         <td className="px-4 py-3">
                           <div className="flex gap-2">
                             <button onClick={() => startEdit(row)}
-                              className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-700 hover:bg-orange-50 hover:border-orange-300 transition-colors touch-manipulation">
+                              className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-surface border border-gray-200 text-gray-700 hover:bg-orange-50 hover:border-orange-300 transition-colors touch-manipulation">
                               {row.linked ? 'Edit' : 'Link'}
                             </button>
                             {row.linked && (
                               <button onClick={() => deleteLink(row.sku_id)}
-                                className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-red-200 text-red-600 hover:bg-red-50 transition-colors touch-manipulation">
+                                className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-surface border border-red-200 text-red-600 hover:bg-red-50 transition-colors touch-manipulation">
                                 Unlink
                               </button>
                             )}
@@ -639,14 +639,14 @@ export default function SkuAlignmentPage() {
                         {flavourObj && (
                           <button
                             onClick={() => startRenameFlavour(flavourObj)}
-                            className="ml-auto flex items-center gap-1 text-xs text-gray-500 hover:text-indigo-600 px-2 py-0.5 rounded-lg hover:bg-white transition-colors touch-manipulation"
+                            className="ml-auto flex items-center gap-1 text-xs text-gray-500 hover:text-indigo-600 px-2 py-0.5 rounded-lg hover:bg-surface transition-colors touch-manipulation"
                             title="Rename this flavour"
                           >
                             <Pencil size={11} /> Rename
                           </button>
                         )}
                       </div>
-                      <table className="w-full text-sm bg-white">
+                      <table className="w-full text-sm bg-surface">
                         <thead className="border-b border-gray-100">
                           <tr>
                             <th className="px-4 py-2 text-left text-xs font-semibold text-gray-400">SKU ID</th>
@@ -684,7 +684,7 @@ export default function SkuAlignmentPage() {
                       <span className="text-sm font-bold text-red-700">Unlinked SKUs</span>
                       <span className="text-xs text-gray-400">{unlinkedRows.length} SKU{unlinkedRows.length !== 1 ? 's' : ''}</span>
                     </div>
-                    <table className="w-full text-sm bg-white">
+                    <table className="w-full text-sm bg-surface">
                       <thead className="border-b border-gray-100">
                         <tr>
                           <th className="px-4 py-2 text-left text-xs font-semibold text-gray-400">SKU ID</th>
@@ -716,7 +716,7 @@ export default function SkuAlignmentPage() {
               <span className="text-sm font-bold text-gray-700">Pack Formats</span>
               <span className="text-xs text-gray-400">{packFormats.length} formats</span>
             </div>
-            <table className="w-full text-sm bg-white">
+            <table className="w-full text-sm bg-surface">
               <thead className="border-b border-gray-100">
                 <tr>
                   <th className="px-4 py-2 text-left text-xs font-semibold text-gray-400">Name</th>

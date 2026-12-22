@@ -122,7 +122,7 @@ function RmHistoryPanel({
       <div className="fixed inset-0 bg-black/30 z-40" onClick={onClose} />
 
       {/* Panel */}
-      <div className="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl z-50 flex flex-col">
+      <div className="fixed right-0 top-0 h-full w-full max-w-md bg-surface shadow-2xl z-50 flex flex-col">
         {/* Header */}
         <div className="flex items-start justify-between px-5 py-4 border-b border-gray-100">
           <div>
@@ -253,7 +253,7 @@ function CategorySection({
               <col style={{ width: '80px' }} />
             </colgroup>
             <thead>
-              <tr className="border-b border-gray-100 bg-white">
+              <tr className="border-b border-gray-100 bg-surface">
                 <SortTh col="name" label="Ingredient" sort={sort} onSort={toggleSort} align="left" />
                 <SortTh col="onhand" label="In Hand" sort={sort} onSort={toggleSort} />
                 <SortTh col="weekly" label="Wkly Req" sort={sort} onSort={toggleSort} />
@@ -442,7 +442,7 @@ export default function RawMaterialsDashboard() {
           placeholder="Search ingredient or category..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-white"
+          className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-surface"
         />
       </div>
 
