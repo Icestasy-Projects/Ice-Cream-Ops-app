@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase';
 import { useUser } from '@/hooks/useUser';
 import { useRole } from '@/hooks/useRole';
 import { getNavItemsForRole, ROLE_LABELS } from '@/lib/roles';
-import { Home, Package, Beaker, ArrowRight, Box, Truck, LogOut, KeyRound, Menu, X, Users, FlaskConical, Scissors, IceCream, ClipboardList, Link2, GitMerge, Trash2, DollarSign, AlertTriangle, QrCode, Warehouse, Layers } from 'lucide-react';
+import { Home, Package, Beaker, ArrowRight, Box, Truck, LogOut, KeyRound, Menu, X, ChevronDown, Users, FlaskConical, Scissors, IceCream, ClipboardList, Link2, GitMerge, Trash2, DollarSign, AlertTriangle, QrCode, Warehouse, Layers } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import UserMenu from '@/components/UserMenu';
@@ -49,6 +49,18 @@ export default function NavBar() {
   const { role } = useRole();
   const supabase = createClient();
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Groups the person has folded away; remembered in this browser.
+  const [collapsed, setCollapsed] = useState<string[]>([]);
+  useEffect(() => {
+    try { setCollapsed(JSON.parse(localStorage.getItem('ops_nav_collapsed') || '[]')); } catch { /* ignore */ }
+  }, []);
+  const toggleGroup = (g: string) => {
+    setCollapsed(prev => {
+      const next = prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g];
+      try { localStorage.setItem('ops_nav_collapsed', JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+  };
 
   const navItems = getNavItemsForRole(role);
 
@@ -93,15 +105,27 @@ export default function NavBar() {
           </Link>
           {Object.entries(groups).map(([group, items]) => (
             <div key={group}>
-              <p className="rail-group">{group}</p>
-              {items.map(({ href, label }) => {
-                const Icon = ICON_MAP[href] || Box;
-                return (
-                  <Link key={href} href={href} className={cn('rail-link', pathname === href && 'active')}>
-                    <Icon size={19} /> {label}
-                  </Link>
-                );
-              })}
+              <button
+                type="button"
+                className={cn('rail-group', collapsed.includes(group) && items.some(i => i.href === pathname) && 'has-active')}
+                onClick={() => toggleGroup(group)}
+                aria-expanded={!collapsed.includes(group)}
+              >
+                {group}
+                <ChevronDown size={14} className={cn('chev', collapsed.includes(group) && 'closed')} />
+              </button>
+              <div className={cn('fold', collapsed.includes(group) && 'closed')}>
+                <div className="fold-inner">
+                  {items.map(({ href, label }) => {
+                    const Icon = ICON_MAP[href] || Box;
+                    return (
+                      <Link key={href} href={href} className={cn('rail-link', pathname === href && 'active')} tabIndex={collapsed.includes(group) ? -1 : undefined}>
+                        <Icon size={19} /> {label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           ))}
         </nav>
@@ -158,15 +182,27 @@ export default function NavBar() {
             </Link>
             {Object.entries(groups).map(([group, items]) => (
               <div key={group}>
-                <p className="sheet-group">{group}</p>
-                {items.map(({ href, label }) => {
-                  const Icon = ICON_MAP[href] || Box;
-                  return (
-                    <Link key={href} href={href} className={cn('sheet-link', pathname === href && 'active')}>
-                      <Icon size={20} /> {label}
-                    </Link>
-                  );
-                })}
+                <button
+                  type="button"
+                  className={cn('sheet-group', collapsed.includes(group) && items.some(i => i.href === pathname) && 'has-active')}
+                  onClick={() => toggleGroup(group)}
+                  aria-expanded={!collapsed.includes(group)}
+                >
+                  {group}
+                  <ChevronDown size={14} className={cn('chev', collapsed.includes(group) && 'closed')} />
+                </button>
+                <div className={cn('fold', collapsed.includes(group) && 'closed')}>
+                  <div className="fold-inner">
+                    {items.map(({ href, label }) => {
+                      const Icon = ICON_MAP[href] || Box;
+                      return (
+                        <Link key={href} href={href} className={cn('sheet-link', pathname === href && 'active')} tabIndex={collapsed.includes(group) ? -1 : undefined}>
+                          <Icon size={20} /> {label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             ))}
             <Link href="/change-password" className="sheet-link mt-3">
