@@ -242,7 +242,7 @@ export default function DispatchPage() {
                   {!canDispatch && (
                     <p className="text-xs text-red-600 flex items-center gap-1.5">
                       <AlertTriangle size={13} />
-                      Some items are out of stock. Make tubs before dispatching.
+                      Some items are out of stock. Record production before dispatching.
                     </p>
                   )}
                 </div>

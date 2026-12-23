@@ -16,11 +16,10 @@ const ALL_NAV: NavItem[] = [
   { href: '/formulations', label: 'Formulations', group: 'Kitchen' },
   // Factory
   { href: '/dashboards/prep', label: 'Prep Stock', group: 'Factory' },
-  { href: '/make-tubs', label: 'Make Tubs', group: 'Factory' },
-  { href: '/break-bulk', label: 'Break Bulk', group: 'Factory' },
+  { href: '/make-tubs', label: 'Make Bulks and Packs', group: 'Factory' },
   { href: '/dashboards/finished-goods', label: 'FG Stock', group: 'Factory' },
   { href: '/dispatch', label: 'Dispatch Order', group: 'Factory' },
-  // { href: '/scan', label: 'Scan Tub Label', group: 'Factory' },
+  // { href: '/scan', label: 'Scan Bulk Label', group: 'Factory' },
   // Admin
   { href: '/admin/flavours', label: 'Manage Flavours', group: 'Admin' },
   { href: '/admin/rm-items', label: 'Manage Ingredients', group: 'Admin' },
@@ -40,7 +39,6 @@ const KITCHEN_HREFS = new Set([
 const FACTORY_HREFS = new Set([
   '/dashboards/prep',
   '/make-tubs',
-  '/break-bulk',
   '/dashboards/finished-goods',
   '/dispatch',
   // '/scan',

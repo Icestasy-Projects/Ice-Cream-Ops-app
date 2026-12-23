@@ -41,7 +41,7 @@ test.describe('getNavItemsForRole', () => {
 
   test('kitchen role does NOT include factory-only pages', () => {
     const items = getNavItemsForRole('kitchen');
-    const factoryOnly = ['/make-tubs', '/break-bulk', '/dispatch', '/scan'];
+    const factoryOnly = ['/make-tubs', '/dispatch', '/scan'];
     for (const href of factoryOnly) {
       expect(items.some(n => n.href === href)).toBe(false);
     }

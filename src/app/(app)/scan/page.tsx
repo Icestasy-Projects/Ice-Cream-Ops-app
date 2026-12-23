@@ -148,7 +148,7 @@ export default function ScanPage() {
         qty: data.qty,
         fg_sku_id: data.fg_sku_id,
         product_name: (skuData as Record<string,string> | null)?.product_name ?? `SKU #${data.fg_sku_id}`,
-        unit: (skuData as Record<string,string> | null)?.unit ?? 'tubs',
+        unit: (skuData as Record<string,string> | null)?.unit ?? 'bulks',
         produced_at: data.produced_at,
         last_movement: lastScan
           ? `${MOVEMENT_LABELS[lastScan.movement_type as MovementType]} on ${new Date(lastScan.scanned_at).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}`
@@ -204,7 +204,7 @@ export default function ScanPage() {
     <div className="space-y-4">
       <ScreenHeader
         icon={QrCode} iconColor="text-teal-500"
-        title="Scan Tub Label"
+        title="Scan Bulk Label"
         description="Scan a QR label to record a stock movement — put-away, dispatch, wastage or transfer."
       />
 

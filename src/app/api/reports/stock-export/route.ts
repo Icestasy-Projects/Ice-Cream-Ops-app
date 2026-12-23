@@ -399,7 +399,7 @@ export async function GET() {
       emptyRow(4),
       [headerCell('SHEETS IN THIS FILE'), headerCell('DESCRIPTION'), headerCell(''), headerCell('')],
       [groupHeaderCell('Raw Materials',  true), subCell('Ingredients grouped by category, sorted Critical → Low → OK'), subCell(''), subCell('')],
-      [groupHeaderCell('Prep Mix Stock', true), subCell('Factory + kitchen batches with tub yield potential'),           subCell(''), subCell('')],
+      [groupHeaderCell('Prep Mix Stock', true), subCell('Factory + kitchen batches with bulk yield potential'),           subCell(''), subCell('')],
       [groupHeaderCell('Finished Goods', true), subCell('Ready-to-sell SKUs grouped by pack format'),                    subCell(''), subCell('')],
     ];
 
