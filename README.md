@@ -75,7 +75,7 @@ factory
 | Route | Feature |
 |---|---|
 | `/dashboards/prep` | Prep stock split by kitchen / factory location; weekly requirement vs on-hand status (critical / low / ok); search; CSV / Excel export |
-| `/make-tubs` | Production. Select SKU (flavour + pack format: 4L Bulk, 12 Cups, 500ml, 150ml, 50ml Samples); shows available prep capacity; enter units from prep + optional extra units; records FG production and deducts the prep ledger. Every format is made and counted on its own; no bulk is broken into smaller packs |
+| `/make-tubs` | Production. Select SKU (flavour + pack format: 4L Bulk, 12 Cups, 500ml, 150ml, 50ml Samples entered in dozens); shows available prep capacity; enter units from prep + optional extra units; records FG production and deducts the prep ledger. Every format is made and counted on its own; no bulk is broken into smaller packs |
 | `/dashboards/finished-goods` | FG stock by format section (4L Bulk → 12 Square → 50ml Samples); weekly demand status badges; expandable cost breakdown per flavour; search; Excel export |
 | `/dispatch` | Lists pending approved/invoiced orders with per-line stock availability; confirm dispatch records `fg_dispatches` and deducts FG ledger; recent dispatch history |
 
