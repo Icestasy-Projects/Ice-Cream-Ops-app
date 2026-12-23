@@ -3,6 +3,7 @@ import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { DISPATCHABLE_STATUSES } from '@/lib/orderStatus';
+import { requireRole } from '@/lib/requireRole';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const XLSXStyle = require('xlsx-js-style');
 
@@ -198,6 +199,8 @@ export async function GET() {
   try {
     const cookieStore = cookies();
     const supabase = createServerComponentClient({ cookies: () => cookieStore });
+    const guard = await requireRole(['factory'], 'dispatch-export');
+    if (!guard.ok) return guard.response;
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });
 
