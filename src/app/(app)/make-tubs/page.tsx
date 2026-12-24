@@ -6,7 +6,7 @@ import ScreenHeader from '@/components/ScreenHeader';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import ConfirmModal from '@/components/ConfirmModal';
 import { parseSupabaseError, formatNumber } from '@/lib/utils';
-import { Box, Info, AlertTriangle } from 'lucide-react';
+import { Info, AlertTriangle } from 'lucide-react';
 
 interface FgSku {
   fg_sku_id: number;
@@ -17,14 +17,24 @@ interface FgSku {
 
 interface ShortItem { name: string; unit: string; on_hand: number }
 interface ProductionResult {
-  units: number;
-  litres: number;
+  bulks_made: number;
+  bulks_charged: number;
+  lots: number;
+  over_max: boolean;
   recipe_found: boolean;
   short_items: ShortItem[];
 }
 
 const PRODUCTION_FORMATS = ['4L Bulk', '12 Cups', '12 Square', '500ml', '150ml', '50 ml Samples'];
 const SAMPLES_PER_DOZEN = 12;
+
+// Raw materials go in per lot of 10 bulks; aeration makes a lot give 10 to 15 bulks.
+const LOT_BULKS = 10;
+const MAX_LOT_YIELD = 15;
+// Bulks (4 L) in one stocked unit, by volume: 12 cups = 12 x 150 ml, and so on.
+const BULKS_PER_UNIT: Record<string, number> = {
+  '4L Bulk': 1, '12 Cups': 0.45, '500ml': 0.125, '150ml': 0.0375, '50 ml Samples': 0.0125,
+};
 
 // Names shown on the page for each stock unit
 function labels(unit: string | undefined) {
@@ -45,8 +55,7 @@ export default function ProductionPage() {
   const [skus, setSkus] = useState<FgSku[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedFlavour, setSelectedFlavour] = useState('');
-  const [selectedSku, setSelectedSku] = useState<FgSku | null>(null);
-  const [qty, setQty] = useState('');
+  const [qtys, setQtys] = useState<Record<number, string>>({});
   const [note, setNote] = useState('');
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -79,40 +88,39 @@ export default function ProductionPage() {
 
   function reset() {
     setSelectedFlavour('');
-    setSelectedSku(null);
-    setQty('');
+    setQtys({});
     setNote('');
   }
 
   function handleFlavourChange(name: string) {
     setSelectedFlavour(name);
-    setSelectedSku(null);
-    setQty('');
+    setQtys({});
     setNote('');
   }
 
-  function handleSkuSelect(s: FgSku) {
-    setSelectedSku(s);
-    setQty('');
-    setNote('');
-  }
+  // What was entered, per format
+  const entries = flavourSkus
+    .map(s => ({ sku: s, counted: parseFloat(qtys[s.fg_sku_id] || '') || 0 }))
+    .filter(e => e.counted > 0);
+  const canSubmit = entries.length > 0;
 
-  const names = labels(selectedSku?.unit);
-  const factor = countFactor(selectedSku?.unit);
-  const counted = parseFloat(qty) || 0;
-  const canSubmit = !!selectedSku && counted > 0;
-  const plural = (n: number) => (n !== 1 ? names.many : names.one);
+  // Preview of the rule the server applies: bulks made, floored to whole lots of 10
+  const bulksMade = entries.reduce((sum, e) => sum + e.counted * countFactor(e.sku.unit) * (BULKS_PER_UNIT[e.sku.unit] ?? 0), 0);
+  const lots = Math.floor(bulksMade / LOT_BULKS + 1e-9);
+  const bulksCharged = lots * LOT_BULKS;
+  const overMax = lots > 0 && bulksMade / lots > MAX_LOT_YIELD;
+  const fmt = (n: number) => formatNumber(n, Number.isInteger(n) ? 0 : 2);
+  const summary = entries.map(e => `${e.counted} ${(e.counted !== 1 ? labels(e.sku.unit).many : labels(e.sku.unit).one).toLowerCase()}`).join(', ');
 
   async function handleSubmit() {
-    if (!selectedSku || !canSubmit) return;
+    if (!canSubmit) return;
     setSubmitting(true);
     try {
       const res = await fetch('/api/record-production', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          fg_sku_id: selectedSku.fg_sku_id,
-          units: counted * factor,
+          items: entries.map(e => ({ fg_sku_id: e.sku.fg_sku_id, units: e.counted * countFactor(e.sku.unit) })),
           note: note || null,
         }),
       });
@@ -120,9 +128,11 @@ export default function ProductionPage() {
       if (!res.ok) throw new Error(json.error || 'Unknown error');
 
       const result = json as ProductionResult;
-      toast.success(`${counted} ${plural(counted)} of ${selectedSku.product_name} added to stock`);
+      toast.success(`${summary} of ${selectedFlavour} added to stock`);
       if (!result.recipe_found) {
         toast('No recipe for this flavour, so no ingredients were deducted.', { icon: '⚠️', duration: 7000 });
+      } else if (result.lots === 0) {
+        toast(`Under ${LOT_BULKS} bulks made, so no ingredients were deducted yet.`, { icon: 'ℹ️', duration: 7000 });
       } else if (result.short_items?.length) {
         toast(
           `Ingredient stock is below zero for ${result.short_items.map(i => i.name).join(', ')}. Check the receipts.`,
@@ -142,13 +152,13 @@ export default function ProductionPage() {
 
   if (loading) return <LoadingSpinner text="Loading products..." />;
 
+  const ingredientLine = !canSubmit ? null : lots === 0
+    ? `Under ${LOT_BULKS} bulks: no ingredients are deducted yet.`
+    : `Ingredients are deducted for ${fmt(bulksCharged)} bulks (${lots} ${lots === 1 ? 'lot' : 'lots'} of ${LOT_BULKS}).`;
+
   return (
     <div className="space-y-4">
-      <ScreenHeader
-        icon={Box} iconColor="text-pink-500"
-        title="Production"
-        description="Record what was made. Bulks, 12 cups and samples are each counted on their own. Ingredients are deducted from the recipe."
-      />
+      <ScreenHeader title="Production" />
 
       <div className="card space-y-5">
 
@@ -161,60 +171,52 @@ export default function ProductionPage() {
           </select>
         </div>
 
-        {/* Step 2: Format chips */}
+        {/* Step 2: what was made, per format */}
         {selectedFlavour && flavourSkus.length > 0 && (
-          <div>
-            <label className="label-text block mb-2">Format</label>
-            <div className="flex flex-wrap gap-2">
-              {flavourSkus.map(s => (
-                <button
-                  key={s.fg_sku_id}
-                  onClick={() => handleSkuSelect(s)}
-                  className={`px-4 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all touch-manipulation ${
-                    selectedSku?.fg_sku_id === s.fg_sku_id
-                      ? 'border-pink-500 bg-pink-50 text-pink-700'
-                      : 'border-gray-200 bg-surface text-gray-700 hover:border-pink-300'
-                  }`}
-                >
-                  <span>{s.unit}</span>
-                  <span className="block text-xs font-normal text-gray-400 mt-0.5">
-                    In stock: {formatNumber(s.qty_on_hand / countFactor(s.unit), 2)} {labels(s.unit).many}
-                  </span>
-                </button>
-              ))}
-            </div>
+          <div className="space-y-3">
+            <p className="label-text">How many were made?</p>
+            {flavourSkus.map(s => {
+              const names = labels(s.unit);
+              return (
+                <div key={s.fg_sku_id} className="rounded-2xl border border-pink-200 bg-pink-50 p-3 flex items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-pink-800">{names.many}</p>
+                    <p className="text-xs text-gray-500">{s.unit} · in stock {formatNumber(s.qty_on_hand / countFactor(s.unit), 2)}</p>
+                  </div>
+                  <input
+                    type="number" min="0" step="1" inputMode="numeric"
+                    value={qtys[s.fg_sku_id] || ''}
+                    onChange={e => setQtys(q => ({ ...q, [s.fg_sku_id]: e.target.value }))}
+                    onWheel={e => e.currentTarget.blur()}
+                    placeholder="0"
+                    aria-label={`${names.many} made`}
+                    className="input-field w-28 text-right"
+                  />
+                </div>
+              );
+            })}
           </div>
         )}
 
-        {/* Step 3: Quantity */}
-        {selectedSku && (
-          <>
-            <div className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3 flex items-center justify-between">
-              <p className="text-sm text-gray-500">Current stock — {selectedSku.unit}</p>
-              <p className="text-lg font-bold text-gray-900">
-                {formatNumber(selectedSku.qty_on_hand / factor, 2)} {names.many}
+        {/* What will be deducted */}
+        {canSubmit && (
+          <div className="rounded-xl px-4 py-3 text-sm bg-surface text-pink-800 border border-pink-200 space-y-1">
+            <p className="font-bold flex items-center gap-2"><Info size={14} className="shrink-0" /> {fmt(bulksMade)} bulks made in total</p>
+            <p>{ingredientLine}</p>
+            {lots > 0 && bulksMade > bulksCharged && (
+              <p className="text-xs text-gray-500">The extra {fmt(bulksMade - bulksCharged)} come from aeration and are not charged.</p>
+            )}
+            {overMax && (
+              <p className="text-xs font-semibold text-amber-700 flex items-start gap-1.5">
+                <AlertTriangle size={13} className="shrink-0 mt-0.5" />
+                One lot gives at most {MAX_LOT_YIELD} bulks, so {fmt(bulksMade)} looks too high. Check the count.
               </p>
-            </div>
+            )}
+          </div>
+        )}
 
-            <div className="rounded-2xl border border-pink-200 bg-pink-50 p-4 space-y-3">
-              <p className="text-sm font-bold text-pink-800">How many {names.many.toLowerCase()} were made?</p>
-              <div className="flex items-center gap-3">
-                <input
-                  type="number" min="0" step="1"
-                  value={qty}
-                  onChange={e => setQty(e.target.value)}
-                  onWheel={e => e.currentTarget.blur()}
-                  placeholder="e.g. 10"
-                  className="input-field flex-1"
-                />
-                <span className="text-sm font-semibold text-pink-700 shrink-0">{names.many}</span>
-              </div>
-              <div className="rounded-xl px-3 py-2 text-xs flex items-start gap-2 bg-surface text-pink-700 border border-pink-200">
-                <Info size={14} className="shrink-0 mt-0.5" />
-                <span>Ingredients are deducted from this flavour&apos;s recipe. Nothing else to enter.</span>
-              </div>
-            </div>
-
+        {selectedFlavour && flavourSkus.length > 0 && (
+          <>
             <div>
               <label className="label-text block mb-1">Note <span className="text-gray-400 font-normal">(optional)</span></label>
               <textarea
@@ -228,24 +230,23 @@ export default function ProductionPage() {
 
             {canSubmit && (
               <button onClick={() => setShowConfirm(true)} className="btn-primary w-full">
-                Record {counted} {plural(counted)} of {selectedSku.product_name}
+                Record production of {selectedFlavour}
               </button>
             )}
           </>
         )}
       </div>
 
-      {showConfirm && selectedSku && (
+      {showConfirm && canSubmit && (
         <ConfirmModal
           title="Confirm Production"
           message={
             <div className="space-y-3">
-              <p className="text-xl font-bold text-gray-900">
-                {counted} {plural(counted)} of {selectedSku.product_name}
-              </p>
+              <p className="text-xl font-bold text-gray-900">{selectedFlavour}</p>
+              <p className="text-sm text-gray-700">{summary}</p>
               <div className="rounded-xl bg-blue-50 border border-blue-200 px-3 py-2 text-sm text-blue-800 flex items-start gap-2">
                 <AlertTriangle size={14} className="shrink-0 mt-0.5" />
-                <span>Added to finished stock. Ingredients are deducted from the recipe.</span>
+                <span>Added to finished stock. {ingredientLine}</span>
               </div>
             </div>
           }

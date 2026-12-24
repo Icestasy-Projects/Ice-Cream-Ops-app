@@ -75,7 +75,7 @@ factory
 | Route | Feature |
 |---|---|
 | `/dashboards/prep` | Prep stock split by kitchen / factory location; weekly requirement vs on-hand status (critical / low / ok); search; CSV / Excel export |
-| `/make-tubs` | Production. Select SKU (flavour + pack format: 4L Bulk, 12 Cups, 500ml, 150ml, 50ml Samples entered in dozens); enter how many were made. Records finished stock and deducts raw materials from the flavour's recipe (`record_production`); prep stock is not used |
+| `/make-tubs` | Production. Pick a flavour, enter how many of each format were made (4L bulks, 12 cups, 500ml, 150ml, 50ml samples in dozens). Records finished stock and deducts raw materials from the flavour's recipe (`record_production`): bulks made are floored to a multiple of 10 first, so 33 bulks deducts ingredients for 30. |
 | `/dashboards/finished-goods` | FG stock by format section (4L Bulk → 12 Square → 50ml Samples); weekly demand status badges; expandable cost breakdown per flavour; search; Excel export |
 | `/dispatch` | Lists pending approved/invoiced orders with per-line stock availability; confirm dispatch records `fg_dispatches` and deducts FG ledger; recent dispatch history |
 
