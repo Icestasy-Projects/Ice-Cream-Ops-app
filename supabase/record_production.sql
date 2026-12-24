@@ -2,7 +2,8 @@
 -- The factory enters what was made per flavour and format, all formats of one flavour together.
 -- Raw materials are put in for lots of 10 bulks (4 L each) but aeration makes a lot yield 10 to 15
 -- bulks, so the bulks made are floored to a multiple of 10 before the recipe is applied:
--- 33 bulks made -> ingredients for 30 bulks (120 L of recipe). Smaller packs count as bulks by
+-- 33 bulks made -> ingredients for 30 bulks (120 L of recipe). From 1 up to 10 bulks still uses one
+-- whole lot (flavours like kaju katli and pista give less than 10); under 1 bulk charges nothing. Smaller packs count as bulks by
 -- volume (12 cups = 2 L = half a bulk; a dozen 50 ml samples = 0.6 L = 0.15 bulk).
 -- No remainder is carried over: a lot that gave 15 bulks must not be charged again later.
 -- Recipe quantities (production.prep_recipes) are per batch of prep_products.batch_yield_l.
@@ -126,7 +127,9 @@ begin
   end loop;
 
   v_bulks     := v_litres / c_bulk_l;
-  v_lots      := floor(v_bulks / c_lot);
+  -- 10 or more: whole lots of 10. 1 to under 10: one lot (some flavours, e.g. kaju katli and pista,
+  -- give less than 10 from a lot). Under 1 bulk (only a few cups or samples): nothing is charged.
+  v_lots      := case when v_bulks >= c_lot then floor(v_bulks / c_lot) when v_bulks >= 1 then 1 else 0 end;
   v_charged   := v_lots * c_lot;
   v_charged_l := v_charged * c_bulk_l;
 

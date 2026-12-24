@@ -106,7 +106,8 @@ export default function ProductionPage() {
 
   // Preview of the rule the server applies: bulks made, floored to whole lots of 10
   const bulksMade = entries.reduce((sum, e) => sum + e.counted * countFactor(e.sku.unit) * (BULKS_PER_UNIT[e.sku.unit] ?? 0), 0);
-  const lots = Math.floor(bulksMade / LOT_BULKS + 1e-9);
+  // 10 or more: whole lots of 10. From 1 up to 10: one lot (some flavours give under 10 per lot). Under 1: nothing.
+  const lots = bulksMade >= LOT_BULKS ? Math.floor(bulksMade / LOT_BULKS + 1e-9) : bulksMade >= 1 ? 1 : 0;
   const bulksCharged = lots * LOT_BULKS;
   const overMax = lots > 0 && bulksMade / lots > MAX_LOT_YIELD;
   const fmt = (n: number) => formatNumber(n, Number.isInteger(n) ? 0 : 2);
@@ -132,7 +133,7 @@ export default function ProductionPage() {
       if (!result.recipe_found) {
         toast('No recipe for this flavour, so no ingredients were deducted.', { icon: '⚠️', duration: 7000 });
       } else if (result.lots === 0) {
-        toast(`Under ${LOT_BULKS} bulks made, so no ingredients were deducted yet.`, { icon: 'ℹ️', duration: 7000 });
+        toast('Under 1 bulk made, so no ingredients were deducted.', { icon: 'ℹ️', duration: 7000 });
       } else if (result.short_items?.length) {
         toast(
           `Ingredient stock is below zero for ${result.short_items.map(i => i.name).join(', ')}. Check the receipts.`,
@@ -153,7 +154,7 @@ export default function ProductionPage() {
   if (loading) return <LoadingSpinner text="Loading products..." />;
 
   const ingredientLine = !canSubmit ? null : lots === 0
-    ? `Under ${LOT_BULKS} bulks: no ingredients are deducted yet.`
+    ? 'Under 1 bulk: no ingredients are deducted.'
     : `Ingredients are deducted for ${fmt(bulksCharged)} bulks (${lots} ${lots === 1 ? 'lot' : 'lots'} of ${LOT_BULKS}).`;
 
   return (
@@ -203,7 +204,7 @@ export default function ProductionPage() {
           <div className="rounded-xl px-4 py-3 text-sm bg-surface text-pink-800 border border-pink-200 space-y-1">
             <p className="font-bold flex items-center gap-2"><Info size={14} className="shrink-0" /> {fmt(bulksMade)} bulks made in total</p>
             <p>{ingredientLine}</p>
-            {lots > 0 && bulksMade > bulksCharged && (
+            {lots > 0 && bulksMade > bulksCharged && bulksMade >= LOT_BULKS && (
               <p className="text-xs text-gray-500">The extra {fmt(bulksMade - bulksCharged)} come from aeration and are not charged.</p>
             )}
             {overMax && (
