@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase';
 import { useUser } from '@/hooks/useUser';
 import { useRole } from '@/hooks/useRole';
 import { getNavItemsForRole, ROLE_LABELS } from '@/lib/roles';
-import { Home, Package, Beaker, ArrowRight, Box, Truck, LogOut, KeyRound, Menu, X, ChevronDown, Plus, Users, FlaskConical, IceCream, ClipboardList, Link2, GitMerge, Trash2, DollarSign, AlertTriangle, QrCode, Warehouse, Layers } from 'lucide-react';
+import { Home, Package, Beaker, ArrowRight, Box, Truck, LogOut, KeyRound, Menu, X, ChevronDown, Plus, Users, FlaskConical, IceCream, ClipboardList, Link2, GitMerge, Trash2, DollarSign, AlertTriangle, QrCode, Warehouse, Layers, ChevronsLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import UserMenu from '@/components/UserMenu';
@@ -54,6 +54,14 @@ export default function NavBar() {
   useEffect(() => {
     try { setOpenGroups(JSON.parse(localStorage.getItem('ops_nav_open') || '[]')); } catch { /* ignore */ }
   }, []);
+  // The whole rail can shrink to icons; the choice is remembered in this browser.
+  const [railCollapsed, setRailCollapsed] = useState(false);
+  useEffect(() => { setRailCollapsed(document.documentElement.classList.contains('nav-collapsed')); }, []);
+  const toggleRail = () => {
+    const next = document.documentElement.classList.toggle('nav-collapsed');
+    setRailCollapsed(next);
+    try { localStorage.setItem('ops_nav', next ? 'collapsed' : 'open'); } catch { /* ignore */ }
+  };
   const isCollapsed = (g: string) => !openGroups.includes(g);
   const toggleGroup = (g: string) => {
     setOpenGroups(prev => {
@@ -101,11 +109,11 @@ export default function NavBar() {
         </Link>
 
         <nav className="flex flex-col gap-1">
-          <Link href="/dashboard" className={cn('rail-link', pathname === '/dashboard' && 'active')}>
+          <Link href="/dashboard" title="Home" className={cn('rail-link', pathname === '/dashboard' && 'active')}>
             <Home size={20} /> Home
           </Link>
           {mainAction && (
-            <Link href={mainAction} className="rail-cta">
+            <Link href={mainAction} title={BAR_LABEL[mainAction]} className="rail-cta">
               <Plus size={18} strokeWidth={2.6} /> {BAR_LABEL[mainAction]}
             </Link>
           )}
@@ -125,7 +133,7 @@ export default function NavBar() {
                   {items.map(({ href, label }) => {
                     const Icon = ICON_MAP[href] || Box;
                     return (
-                      <Link key={href} href={href} className={cn('rail-link', pathname === href && 'active')} tabIndex={isCollapsed(group) ? -1 : undefined}>
+                      <Link key={href} href={href} title={label} className={cn('rail-link', pathname === href && 'active')} tabIndex={isCollapsed(group) && !railCollapsed ? -1 : undefined}>
                         <Icon size={20} /> {label}
                       </Link>
                     );
@@ -136,6 +144,9 @@ export default function NavBar() {
           ))}
         </nav>
 
+        <button type="button" className="rail-toggle" onClick={toggleRail} title={railCollapsed ? 'Expand the menu' : 'Collapse the menu'} aria-label={railCollapsed ? 'Expand the menu' : 'Collapse the menu'} aria-expanded={!railCollapsed}>
+          <ChevronsLeft size={19} /> Collapse
+        </button>
       </aside>
 
       {/* Desktop: top bar with theme switch and account menu */}

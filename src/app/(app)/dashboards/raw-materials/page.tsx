@@ -2,8 +2,9 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { createClient } from '@/lib/supabase';
 import ScreenHeader from '@/components/ScreenHeader';
+import ExpandSearch from '@/components/ExpandSearch';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import { RefreshCw, Search, Download, ChevronDown, ChevronUp, Leaf, ChevronsUpDown, X, History } from 'lucide-react';
+import { RefreshCw, Download, ChevronDown, ChevronUp, Leaf, ChevronsUpDown, X, History } from 'lucide-react';
 
 interface RmItem {
   rm_item_id: number;
@@ -398,8 +399,10 @@ export default function RawMaterialsDashboard() {
         description="Weekly requirements from 42-day order history (6-week avg). Threshold = 2.5× weekly req."
       />
 
-      {/* Controls */}
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between flex-wrap">
+      {/* Controls: search on the left, filters and actions on the right */}
+      <div className="page-toolbar">
+        <ExpandSearch value={search} onChange={setSearch} placeholder="Search ingredient or category..." />
+        <div className="toolbar-right">
         <div className="flex gap-2 flex-wrap">
           {filterBtns.map(btn => (
             <button
@@ -432,19 +435,9 @@ export default function RawMaterialsDashboard() {
             </button>
           </div>
         </div>
+        </div>
       </div>
 
-      {/* Search */}
-      <div className="relative max-w-sm">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-        <input
-          type="text"
-          placeholder="Search ingredient or category..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-surface"
-        />
-      </div>
 
       {loading ? (
         <LoadingSpinner text="Loading stock levels..." />

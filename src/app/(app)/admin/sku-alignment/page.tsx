@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import ScreenHeader from '@/components/ScreenHeader';
+import ExpandSearch from '@/components/ExpandSearch';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import { Link2, RefreshCw, CheckCircle2, AlertCircle, Search, X, Wand2, Pencil, Trash2 } from 'lucide-react';
+import { Link2, RefreshCw, CheckCircle2, AlertCircle, X, Wand2, Pencil, Trash2 } from 'lucide-react';
 
 interface AlignmentRow {
   sku_id: number;
@@ -360,8 +361,9 @@ export default function SkuAlignmentPage() {
 
           {/* Controls (table view only) */}
           {view === 'table' && (
-            <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between flex-wrap">
-              <div className="flex gap-2 flex-wrap items-center">
+            <div className="page-toolbar">
+              <ExpandSearch value={search} onChange={setSearch} placeholder="Search SKU, flavour, format…" />
+              <div className="toolbar-right">
                 {([
                   { key: 'all', label: `All (${data.total})`, cls: 'bg-gray-100 text-gray-700 hover:bg-gray-200' },
                   { key: 'linked', label: `Linked (${data.linked})`, cls: 'bg-green-100 text-green-700 hover:bg-green-200' },
@@ -391,12 +393,6 @@ export default function SkuAlignmentPage() {
                     </button>
                   </>
                 )}
-              </div>
-              <div className="relative max-w-xs w-full sm:w-auto">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input type="text" placeholder="Search SKU, flavour, format…" value={search}
-                  onChange={e => setSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-surface" />
               </div>
             </div>
           )}

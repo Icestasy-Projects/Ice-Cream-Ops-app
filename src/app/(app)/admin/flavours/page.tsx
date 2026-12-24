@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase';
 import toast from 'react-hot-toast';
 import ScreenHeader from '@/components/ScreenHeader';
+import ExpandSearch from '@/components/ExpandSearch';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { formatNumber } from '@/lib/utils';
 import { Plus, Trash2, Pencil, Check, X, Search, IceCream, ChevronDown, ChevronUp, Beaker, Layers } from 'lucide-react';
@@ -194,8 +195,10 @@ export default function FlavoursPage() {
         </div>
       </div>
 
-      {/* Toolbar */}
-      <div className="flex gap-2 flex-wrap items-center">
+      {/* Toolbar: search on the left, filters and the new button on the right */}
+      <div className="page-toolbar">
+        <ExpandSearch value={search} onChange={setSearch} placeholder="Search flavours..." />
+        <div className="toolbar-right">
         <button
           onClick={() => { setShowAdd(s => !s); setNewSheet(BLANK); }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all touch-manipulation ${
@@ -219,11 +222,6 @@ export default function FlavoursPage() {
             </button>
           ))}
         </div>
-
-        <div className="relative flex-1 min-w-40">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-          <input type="text" placeholder="Search flavours..." value={search} onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-surface" />
         </div>
       </div>
 
