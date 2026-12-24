@@ -366,8 +366,7 @@ table { font-variant-numeric: lining-nums tabular-nums; }
   .deskbar {
     display: flex; align-items: center; justify-content: flex-end; gap: 12px; position: sticky; top: 0; z-index: 45;
     min-height: 68px; padding: 0 32px;
-    background: rgb(var(--canvas) / .82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgb(var(--neutral-200));
+    background: rgb(var(--canvas));
   }
   .app-main { padding: 26px 32px 64px; }
 }
@@ -390,3 +389,57 @@ table { font-variant-numeric: lining-nums tabular-nums; }
 .title-in-late { animation-delay: .08s; }
 @keyframes title-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .title-in { animation: none; } }
+
+/* ── Page layout: title row, then a toolbar (search left, filters and buttons right) ── */
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.page-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.page-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 44px; position: relative; }
+.toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+.xsearch { position: relative; flex: 0 0 44px; width: 44px; height: 44px; display: block; order: -1; }
+.xs-box {
+  position: absolute; left: 0; top: 0; z-index: 8; height: 44px; width: 44px; box-sizing: border-box;
+  display: flex; align-items: center; overflow: hidden; cursor: pointer;
+  background: rgb(var(--surface)); border: 1.5px solid rgb(var(--neutral-200)); border-radius: 999px;
+  transition: width .3s var(--ease), border-color .2s, box-shadow .2s;
+}
+.xs-icon { flex: 0 0 41px; height: 100%; display: grid; place-items: center; color: rgb(var(--neutral-500)); transition: color .2s; }
+.xsearch input {
+  flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; box-shadow: none; outline: none;
+  padding: 0 18px 0 0; font: inherit; font-size: 14px; color: rgb(var(--neutral-900)); opacity: 0; transition: opacity .2s;
+}
+.xsearch input::placeholder { color: rgb(var(--neutral-500)); opacity: .85; }
+.xsearch:hover .xs-box, .xsearch:focus-within .xs-box, .xsearch:has(input:not(:placeholder-shown)) .xs-box { width: min(340px, calc(100vw - 48px)); cursor: text; }
+.xsearch:hover input, .xsearch:focus-within input, .xsearch:has(input:not(:placeholder-shown)) input { opacity: 1; }
+.xsearch:hover .xs-box, .xsearch:focus-within .xs-box { border-color: rgb(var(--plum-600)); }
+.xsearch:focus-within .xs-box { box-shadow: 0 0 0 4px rgb(var(--plum-600) / .18); }
+.xsearch:hover .xs-icon, .xsearch:focus-within .xs-icon, .xsearch:has(input:not(:placeholder-shown)) .xs-icon { color: rgb(var(--plum-600)); }
+@media (max-width: 640px) { .xsearch input { font-size: 16px; } }
+
+/* ── Collapsible side rail (desktop) ── */
+.rail-toggle { display: none; }
+@media (min-width: 960px) {
+  .app-shell { transition: padding-left .28s var(--ease); }
+  .rail { transition: width .28s var(--ease), padding .28s var(--ease); overflow-x: hidden; }
+  .rail-toggle {
+    display: flex; align-items: center; gap: 12px; flex: 0 0 auto; width: 100%; min-height: 44px; margin-top: auto; padding: 0 16px;
+    border: 0; border-radius: 14px; background: transparent; color: rgba(255,255,255,.72); cursor: pointer;
+    font: 700 13.5px var(--font-lato), system-ui, sans-serif; white-space: nowrap; box-sizing: border-box;
+  }
+  .rail-toggle:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .rail-toggle svg { flex: 0 0 auto; transition: transform .28s var(--ease); }
+  html.nav-collapsed { --side-w: 84px; }
+  html.nav-collapsed .rail { padding-left: 12px; padding-right: 12px; }
+  html.nav-collapsed .rail-brand { padding-bottom: 18px; }
+  html.nav-collapsed .rail-logo { padding: 6px; border-radius: 16px; }
+  html.nav-collapsed .rail-brand-label { display: none; }
+  html.nav-collapsed .rail-link, html.nav-collapsed .rail-cta, html.nav-collapsed .rail-toggle {
+    font-size: 0; gap: 0; justify-content: center; padding-left: 0; padding-right: 0;
+  }
+  html.nav-collapsed .rail-link.active::before { left: -12px; }
+  html.nav-collapsed .rail-group { font-size: 0; height: 1px; width: calc(100% - 28px); padding: 0; margin: 10px 14px; background: rgba(255,255,255,.14); pointer-events: none; }
+  html.nav-collapsed .rail-group .chev, html.nav-collapsed .rail-group::after { display: none; }
+  html.nav-collapsed .fold, html.nav-collapsed .fold.closed { grid-template-rows: 1fr; }
+  html.nav-collapsed .fold.closed .fold-inner { visibility: visible; }
+  html.nav-collapsed .rail-toggle svg { transform: rotate(180deg); }
+}

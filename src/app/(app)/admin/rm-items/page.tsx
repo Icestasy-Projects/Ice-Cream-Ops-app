@@ -3,8 +3,9 @@ import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase';
 import toast from 'react-hot-toast';
 import ScreenHeader from '@/components/ScreenHeader';
+import ExpandSearch from '@/components/ExpandSearch';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import { Plus, ChevronDown, ChevronUp, Package, Search, Pencil, Trash2, Check, X, Milk, Apple, Wheat, FlaskConical, Cookie, Leaf, Candy, Nut, Droplets, Flame, Bean, Grape, Fish, Sprout, Citrus, type LucideIcon } from 'lucide-react';
+import { Plus, ChevronDown, ChevronUp, Package, Pencil, Trash2, Check, X, Milk, Apple, Wheat, FlaskConical, Cookie, Leaf, Candy, Nut, Droplets, Flame, Bean, Grape, Fish, Sprout, Citrus, type LucideIcon } from 'lucide-react';
 
 interface Category { id: number; name: string; }
 interface RmItem {
@@ -208,17 +209,15 @@ export default function RmItemsPage() {
       <ScreenHeader icon={Package} iconColor="text-orange-500" title="Manage Ingredients"
         description="Add raw material ingredients used in flavour recipes and purchase orders." />
 
-      <div className="relative">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-        <input type="text" placeholder="Search ingredient or category..." value={search}
-          onChange={e => setSearch(e.target.value)}
-          className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-surface" />
+      <div className="page-toolbar">
+        <ExpandSearch value={search} onChange={setSearch} placeholder="Search ingredient or category..." />
+        <div className="toolbar-right">
+          <button onClick={() => setShowAdd(s => !s)} className="btn-primary flex items-center gap-2 justify-center">
+            <Plus size={18} />
+            {showAdd ? 'Cancel' : 'Add New Ingredient'}
+          </button>
+        </div>
       </div>
-
-      <button onClick={() => setShowAdd(s => !s)} className="btn-primary flex items-center gap-2 w-full justify-center">
-        <Plus size={18} />
-        {showAdd ? 'Cancel' : 'Add New Ingredient'}
-      </button>
 
       {showAdd && (
         <div className="card space-y-4">
