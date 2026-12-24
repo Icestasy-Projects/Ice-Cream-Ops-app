@@ -36,10 +36,10 @@ const ICON_MAP: Record<string, React.ElementType> = {
 };
 
 // Phone bottom bar: Home, the first three of these the role can open, and Menu.
-const BAR_PRIORITY = ['/make-tubs', '/dispatch', '/dashboards/finished-goods', '/receive', '/make-prep', '/transfer', '/dashboards/raw-materials'];
+const BAR_PRIORITY = ['/make-tubs', '/dispatch', '/dashboards/finished-goods', '/receive', '/dashboards/raw-materials'];
 const BAR_LABEL: Record<string, string> = {
   '/make-tubs': 'Production', '/dispatch': 'Dispatch', '/dashboards/finished-goods': 'FG Stock',
-  '/receive': 'Receive', '/make-prep': 'Make Mix', '/transfer': 'Transfer', '/dashboards/raw-materials': 'RM Stock',
+  '/receive': 'Receive', '/dashboards/raw-materials': 'RM Stock',
 };
 
 export default function NavBar() {

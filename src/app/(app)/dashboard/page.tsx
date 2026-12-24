@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase';
 import Link from 'next/link';
 import { useUser } from '@/hooks/useUser';
 import { useRole } from '@/hooks/useRole';
-import { AlertTriangle, Package, Beaker, Box, FlaskConical, Users, TestTube, ArrowRight, Truck } from 'lucide-react';
+import { AlertTriangle, Package, Box, FlaskConical, Users, Truck } from 'lucide-react';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { formatNumber } from '@/lib/utils';
 import { Decode, Odometer } from '@/components/Motion';
@@ -22,13 +22,11 @@ interface Action {
 
 const ALL_ACTIONS: Action[] = [
   { href: '/receive',   icon: Package,    iconColor: 'text-blue-500',   label: 'Receive Ingredients',  desc: 'Log a new delivery of raw materials',        color: 'bg-blue-50 border-blue-100' },
-  { href: '/make-prep', icon: TestTube,   iconColor: 'text-purple-500', label: 'Make Kitchen Mix',      desc: 'Make a batch of flavour mix in the kitchen',  color: 'bg-purple-50 border-purple-100' },
-  { href: '/transfer',  icon: ArrowRight, iconColor: 'text-amber-500',  label: 'Transfer to Factory',   desc: 'Move mix from kitchen to the factory',        color: 'bg-yellow-50 border-yellow-100' },
   { href: '/make-tubs', icon: Box,        iconColor: 'text-pink-500',   label: 'Make Bulks and Packs',   desc: 'Record production from factory stock',                color: 'bg-pink-50 border-pink-100' },
   { href: '/dispatch',  icon: Truck,      iconColor: 'text-green-600',  label: 'Dispatch Order',        desc: 'Send finished stock to a customer',            color: 'bg-green-50 border-green-100' },
 ];
 
-const KITCHEN_ACTIONS = new Set(['/receive', '/make-prep', '/transfer']);
+const KITCHEN_ACTIONS = new Set(['/receive']);
 const FACTORY_ACTIONS = new Set(['/make-tubs', '/dispatch']);
 
 function actionsForRole(role: AppRole | null): Action[] {
@@ -94,18 +92,15 @@ export default function DashboardPage() {
 
   const actions = actionsForRole(role);
   const showRM    = role === 'kitchen'  || role === 'super_admin';
-  const showPrep  = role === 'factory'  || role === 'super_admin';
   const showFG    = role === 'factory'  || role === 'super_admin';
 
   const relevantAlerts = (summary ? [
     showRM  ? summary.rmCritical + summary.rmLow : 0,
-    showPrep ? summary.prepCritical + summary.prepLow : 0,
     showFG  ? summary.fgCritical + summary.fgLow : 0,
   ] : []).reduce((a, b) => a + b, 0);
 
   const stockTiles = [
     showRM && { href: '/dashboards/raw-materials', icon: Package, label: 'Raw materials', crit: summary?.rmCritical ?? 0, low: summary?.rmLow ?? 0, ok: 'All OK' },
-    showPrep && { href: '/dashboards/prep', icon: Beaker, label: 'Prep and mix', crit: summary?.prepCritical ?? 0, low: summary?.prepLow ?? 0, ok: 'All OK' },
     showFG && { href: '/dashboards/finished-goods', icon: Box, label: 'Finished goods', crit: summary?.fgCritical ?? 0, low: summary?.fgLow ?? 0, ok: `${formatNumber(summary?.fgOnHand ?? 0)} units` },
   ].filter(Boolean) as { href: string; icon: React.ElementType; label: string; crit: number; low: number; ok: string }[];
 

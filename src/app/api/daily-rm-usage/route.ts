@@ -79,33 +79,18 @@ export async function POST(req: NextRequest) {
   );
   if (linesErr) return NextResponse.json({ error: linesErr.message }, { status: 500 });
 
-  // 3. Calculate expected RM usage from prep_units on that date
-  const { data: prepUnits } = await s()
-    .from('prep_units')
-    .select('id, prep_product_id, qty_produced, prep_products(batch_yield_l)')
-    .eq('status', 'posted')
-    .gte('produced_at', `${entry_date}T00:00:00`)
-    .lte('produced_at', `${entry_date}T23:59:59`);
+  // 3. Expected RM usage = what the recipe took out for the day's production (rm_ledger, issue_to_fg)
+  const { data: used } = await s()
+    .from('rm_ledger')
+    .select('rm_item_id, qty_delta')
+    .eq('movement', 'issue_to_fg')
+    .gte('created_at', `${entry_date}T00:00:00`)
+    .lte('created_at', `${entry_date}T23:59:59`);
 
   // Build expected RM map: rm_item_id → expected qty
   const expectedMap: Record<number, number> = {};
-
-  for (const pu of (prepUnits || []) as unknown as Array<{
-    prep_product_id: number;
-    qty_produced: number;
-    prep_products: { batch_yield_l: number | null } | null;
-  }>) {
-    const batchYield = pu.prep_products?.batch_yield_l ?? 20;
-    const numBatches = pu.qty_produced / batchYield;
-
-    const { data: recipe } = await s()
-      .from('prep_recipes')
-      .select('rm_item_id, qty_per_unit')
-      .eq('prep_product_id', pu.prep_product_id);
-
-    for (const r of (recipe || []) as Array<{ rm_item_id: number; qty_per_unit: number }>) {
-      expectedMap[r.rm_item_id] = (expectedMap[r.rm_item_id] ?? 0) + r.qty_per_unit * numBatches;
-    }
+  for (const r of (used || []) as Array<{ rm_item_id: number; qty_delta: number }>) {
+    expectedMap[r.rm_item_id] = (expectedMap[r.rm_item_id] ?? 0) - r.qty_delta;
   }
 
   // 4. Build actual RM map from submitted lines

@@ -74,6 +74,7 @@ const MOVEMENT_LABELS: Record<string, { label: string; color: string }> = {
   opening:       { label: 'Opening Stock',   color: 'text-blue-600 bg-blue-50' },
   purchase:      { label: 'Received',         color: 'text-green-600 bg-green-50' },
   issue_to_prep: { label: 'Used in Prep',     color: 'text-orange-600 bg-orange-50' },
+  issue_to_fg:   { label: 'Used in Production', color: 'text-orange-600 bg-orange-50' },
   adjustment:    { label: 'Adjustment',       color: 'text-purple-600 bg-purple-50' },
   transfer:      { label: 'Transfer',         color: 'text-indigo-600 bg-indigo-50' },
   waste:         { label: 'Waste',            color: 'text-red-600 bg-red-50' },
