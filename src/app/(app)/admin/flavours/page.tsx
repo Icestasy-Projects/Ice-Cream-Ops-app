@@ -453,7 +453,7 @@ function MixSheetForm({ name, onName, yieldVal, onYield, lines, rmSearch, onRmSe
           <label className="label-text block mb-1">Batch Yield (Litres)</label>
           <input type="number" min="0" step="0.5" value={yieldVal} onChange={e => onYield(e.target.value)} placeholder="e.g. 20" className="input-field bg-surface" />
           {yieldNum > 0 && (
-            <p className="text-xs text-green-700 mt-1 font-medium">= {Math.floor(yieldNum / 4)} × 4L bulk tubs per batch</p>
+            <p className="text-xs text-green-700 mt-1 font-medium">= {Math.floor(yieldNum / 4)} × 4L bulks per batch</p>
           )}
         </div>
       </div>

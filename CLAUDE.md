@@ -16,6 +16,7 @@ Next.js app on Supabase Postgres (schema `production`), sharing one Supabase pro
 - Three-tier inventory: raw materials (`rm_*`), prep (`prep_*`), finished goods (`fg_*`), each with a ledger and stock views. Also purchase orders, receipts with lots, `stock_targets`, `cost_sheet`.
 - Auth: `production.user_profiles` has RLS with only a "read own row" policy. Writes to it go through server routes using the service-role key. Do not add a user UPDATE policy: users could edit their own role.
 - Ops transactions (production, stock, receipts, purchase orders) are test data entered by the developer; the floor has never used them. Recipes and the cost sheet are real. Clear the test transactions before go-live (keep recipes and the cost sheet) and design the floor workflow with the people who will use it.
+- Factory counting: the factory sheet counts bulks (4L), 12-cup packs and sample dozens each on its own (samples are entered in dozens and stocked as single 50ml samples, 12 per dozen); no bulk is ever opened into smaller packs (the Break Bulk page was removed). The 4L unit is a "bulk", not a "tub" (500ml B2C packs are tubs). The sheet's total is in bulks.
 - Dispatches and recipes tables are empty; cost comes from a September `cost_sheet` snapshot.
 
 ## Tests

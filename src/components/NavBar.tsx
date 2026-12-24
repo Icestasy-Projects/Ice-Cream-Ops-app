@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase';
 import { useUser } from '@/hooks/useUser';
 import { useRole } from '@/hooks/useRole';
 import { getNavItemsForRole, ROLE_LABELS } from '@/lib/roles';
-import { Home, Package, Beaker, ArrowRight, Box, Truck, LogOut, KeyRound, Menu, X, ChevronDown, Plus, Users, FlaskConical, Scissors, IceCream, ClipboardList, Link2, GitMerge, Trash2, DollarSign, AlertTriangle, QrCode, Warehouse, Layers } from 'lucide-react';
+import { Home, Package, Beaker, ArrowRight, Box, Truck, LogOut, KeyRound, Menu, X, ChevronDown, Plus, Users, FlaskConical, IceCream, ClipboardList, Link2, GitMerge, Trash2, DollarSign, AlertTriangle, QrCode, Warehouse, Layers } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import UserMenu from '@/components/UserMenu';
@@ -16,7 +16,6 @@ const ICON_MAP: Record<string, React.ElementType> = {
   '/make-prep': Beaker,
   '/transfer': ArrowRight,
   '/make-tubs': Box,
-  '/break-bulk': Scissors,
   '/dispatch': Truck,
   '/dashboards/raw-materials': Warehouse,
   '/dashboards/prep': Layers,
@@ -39,7 +38,7 @@ const ICON_MAP: Record<string, React.ElementType> = {
 // Phone bottom bar: Home, the first three of these the role can open, and Menu.
 const BAR_PRIORITY = ['/make-tubs', '/dispatch', '/dashboards/finished-goods', '/receive', '/make-prep', '/transfer', '/dashboards/raw-materials'];
 const BAR_LABEL: Record<string, string> = {
-  '/make-tubs': 'Make Tubs', '/dispatch': 'Dispatch', '/dashboards/finished-goods': 'FG Stock',
+  '/make-tubs': 'Production', '/dispatch': 'Dispatch', '/dashboards/finished-goods': 'FG Stock',
   '/receive': 'Receive', '/make-prep': 'Make Mix', '/transfer': 'Transfer', '/dashboards/raw-materials': 'RM Stock',
 };
 

@@ -118,7 +118,7 @@ export default function TransferPage() {
       <ScreenHeader
         icon={ArrowRight} iconColor="text-amber-500"
         title="Transfer to Factory"
-        description="Move flavour mix from the kitchen to the factory floor so tubs can be filled."
+        description="Move flavour mix from the kitchen to the factory floor so the factory can make bulks and packs."
       />
 
       {lastResult && (

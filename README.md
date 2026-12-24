@@ -40,8 +40,7 @@ kitchen
 
 factory
 ├── /dashboards/prep            Prep Stock dashboard
-├── /make-tubs                  Make Tubs (fill FG)
-├── /break-bulk                 Break 4L Bulks → 12 Sq / 50ml
+├── /make-tubs                  Production: bulks, 12 cups, samples (each counted on its own)
 ├── /dashboards/finished-goods  FG Stock dashboard
 └── /dispatch                   Dispatch orders
 ```
@@ -76,8 +75,7 @@ factory
 | Route | Feature |
 |---|---|
 | `/dashboards/prep` | Prep stock split by kitchen / factory location; weekly requirement vs on-hand status (critical / low / ok); search; CSV / Excel export |
-| `/make-tubs` | Select SKU (flavour + pack format); shows available prep capacity; enter litres from prep + optional extra litres; records FG production and deducts prep ledger |
-| `/break-bulk` | Breaks 4L Bulks into 12-Square packs (1 800 ml each) or 50ml Samples; calculates output units; deducts 4L Bulk stock and credits target format |
+| `/make-tubs` | Production. Select SKU (flavour + pack format: 4L Bulk, 12 Cups, 500ml, 150ml, 50ml Samples entered in dozens); shows available prep capacity; enter units from prep + optional extra units; records FG production and deducts the prep ledger. Every format is made and counted on its own; no bulk is broken into smaller packs |
 | `/dashboards/finished-goods` | FG stock by format section (4L Bulk → 12 Square → 50ml Samples); weekly demand status badges; expandable cost breakdown per flavour; search; Excel export |
 | `/dispatch` | Lists pending approved/invoiced orders with per-line stock availability; confirm dispatch records `fg_dispatches` and deducts FG ledger; recent dispatch history |
 
@@ -266,8 +264,7 @@ src/
 │   │   ├── layout.tsx            Auth guard + NavBar wrapper
 │   │   ├── dashboard/            Home dashboard
 │   │   ├── make-prep/            Kitchen mix production
-│   │   ├── make-tubs/            Factory FG production
-│   │   ├── break-bulk/           Break 4L Bulks into smaller formats
+│   │   ├── make-tubs/            Factory production (bulks, 12 cups, samples)
 │   │   ├── receive/              RM receipts & purchase orders
 │   │   ├── transfer/             Kitchen → Factory prep transfer
 │   │   ├── dispatch/             Dispatch orders
@@ -389,7 +386,7 @@ supabase.schema('sales').from('orders').select(...)
 | Raw Materials stock dashboard | ✅ Done |
 | Prep stock dashboard | ✅ Done |
 | Make Tubs (FG production) | ✅ Done |
-| Break Bulk (4L → 12 Sq / 50ml) | ✅ Done |
+| Break Bulk (4L → 12 Sq / 50ml) | Removed: the factory counts every format on its own |
 | Finished Goods stock dashboard | ✅ Done |
 | Dispatch orders | ✅ Done |
 | Weekly audit (FG → prep → RM demand chain) | ✅ Done |

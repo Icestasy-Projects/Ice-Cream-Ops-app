@@ -1,6 +1,6 @@
 /**
  * GET /api/fg-capacity?sku_id=<id>
- * Returns expected FG tubs produceable from prep stock for a given FG SKU.
+ * Returns expected FG units (bulks, packs) producible from prep stock for a given FG SKU.
  */
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
