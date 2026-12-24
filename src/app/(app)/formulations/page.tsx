@@ -2,8 +2,9 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase';
 import ScreenHeader from '@/components/ScreenHeader';
+import ExpandSearch from '@/components/ExpandSearch';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import { FlaskConical, Search, Beaker, Layers, ChevronDown, ChevronUp } from 'lucide-react';
+import { FlaskConical, Beaker, Layers, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface RecipeIngredient {
   rm_item_id: number;
@@ -88,20 +89,10 @@ export default function FormulationsPage() {
         description="Quick reference for all active kitchen mixes — tap any card to see the full recipe."
       />
 
-      {/* Search */}
-      <div className="relative">
-        <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-        <input
-          type="text"
-          placeholder="Search flavour..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-2xl text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-purple-300"
-        />
+      <div className="page-toolbar">
+        <ExpandSearch value={search} onChange={setSearch} placeholder="Search flavour..." />
+        <p className="toolbar-right text-xs text-gray-400 font-medium">{filtered.length} of {formulations.length} flavours</p>
       </div>
-
-      {/* Count */}
-      <p className="text-xs text-gray-400 font-medium px-1">{filtered.length} of {formulations.length} flavours</p>
 
       {/* Cards */}
       {filtered.length === 0 ? (

@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 };
 
 // Runs before first paint so the saved theme never flashes the wrong colours.
-const THEME_INIT = `try{var t=localStorage.getItem('icestasy_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}`;
+const THEME_INIT = `try{var t=localStorage.getItem('icestasy_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('ops_nav')==='collapsed')document.documentElement.classList.add('nav-collapsed');}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
