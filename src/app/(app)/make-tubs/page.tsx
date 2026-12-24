@@ -1,13 +1,12 @@
 'use client';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { createClient } from '@/lib/supabase';
-import { useUser } from '@/hooks/useUser';
 import toast from 'react-hot-toast';
 import ScreenHeader from '@/components/ScreenHeader';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import ConfirmModal from '@/components/ConfirmModal';
 import { parseSupabaseError, formatNumber } from '@/lib/utils';
-import { Box, Info, AlertTriangle, FlaskConical, Sparkles } from 'lucide-react';
+import { Info, AlertTriangle } from 'lucide-react';
 
 interface FgSku {
   fg_sku_id: number;
@@ -16,26 +15,47 @@ interface FgSku {
   qty_on_hand: number;
 }
 
-interface Capacity {
-  prep_product_id: number;
-  batch_yield_l: number;
-  factory_batches: number;
-  prep_stock_l: number;
-  litres_per_tub: number;
-  expected_tubs: number;
+interface ShortItem { name: string; unit: string; on_hand: number }
+interface ProductionResult {
+  bulks_made: number;
+  bulks_charged: number;
+  lots: number;
+  over_max: boolean;
+  recipe_found: boolean;
+  short_items: ShortItem[];
 }
 
-export default function MakeTubsPage() {
+const PRODUCTION_FORMATS = ['4L Bulk', '12 Cups', '12 Square', '500ml', '150ml', '50 ml Samples'];
+const SAMPLES_PER_DOZEN = 12;
+
+// Raw materials go in per lot of 10 bulks; aeration makes a lot give 10 to 15 bulks.
+const LOT_BULKS = 10;
+const MAX_LOT_YIELD = 15;
+// Bulks (4 L) in one stocked unit, by volume: 12 cups = 12 x 150 ml, and so on.
+const BULKS_PER_UNIT: Record<string, number> = {
+  '4L Bulk': 1, '12 Cups': 0.45, '500ml': 0.125, '150ml': 0.0375, '50 ml Samples': 0.0125,
+};
+
+// Names shown on the page for each stock unit
+function labels(unit: string | undefined) {
+  if (unit === '4L Bulk') return { one: 'Bulk', many: 'Bulks' };
+  if (unit === '12 Cups' || unit === '12 Square') return { one: 'Cup pack', many: 'Cup packs' };
+  if (unit === '500ml') return { one: 'Tub', many: 'Tubs' };
+  if (unit === '150ml') return { one: 'Cup', many: 'Cups' };
+  if (unit === '50 ml Samples') return { one: 'Sample dozen', many: 'Sample dozens' };
+  return { one: 'unit', many: 'units' };
+}
+
+// Counted units per stocked unit: the factory counts samples in dozens, stock is one per sample
+const countFactor = (unit: string | undefined) => (unit === '50 ml Samples' ? SAMPLES_PER_DOZEN : 1);
+
+export default function ProductionPage() {
   const supabase = createClient();
-  const { user } = useUser();
 
   const [skus, setSkus] = useState<FgSku[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedFlavour, setSelectedFlavour] = useState('');
-  const [selectedSku, setSelectedSku] = useState<FgSku | null>(null);
-  const [capacity, setCapacity] = useState<Capacity | null>(null);
-  const [fromPrepL, setFromPrepL] = useState('');
-  const [extraL, setExtraL] = useState('');
+  const [qtys, setQtys] = useState<Record<number, string>>({});
   const [note, setNote] = useState('');
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -57,107 +77,74 @@ export default function MakeTubsPage() {
 
   useEffect(() => { loadSkus(); }, [loadSkus]);
 
-  const PRODUCTION_FORMATS = ['4L Bulk', '12 Cups', '12 Square', '500ml', '150ml', '50 ml Samples'];
-
   const flavours = useMemo(() =>
     Array.from(new Set(skus.map(s => s.product_name))).sort(), [skus]);
 
   const flavourSkus = useMemo(() =>
     skus.filter(s => s.product_name === selectedFlavour && PRODUCTION_FORMATS.includes(s.unit))
       .sort((a, b) => PRODUCTION_FORMATS.indexOf(a.unit) - PRODUCTION_FORMATS.indexOf(b.unit)),
-    [skus, selectedFlavour] // eslint-disable-line react-hooks/exhaustive-deps
+    [skus, selectedFlavour]
   );
 
   function reset() {
     setSelectedFlavour('');
-    setSelectedSku(null);
-    setCapacity(null);
-    setFromPrepL('');
-    setExtraL('');
+    setQtys({});
     setNote('');
   }
 
   function handleFlavourChange(name: string) {
     setSelectedFlavour(name);
-    setSelectedSku(null);
-    setCapacity(null);
-    setFromPrepL('');
-    setExtraL('');
+    setQtys({});
     setNote('');
   }
 
-  async function handleSkuSelect(s: FgSku) {
-    setSelectedSku(s);
-    setCapacity(null);
-    setFromPrepL('');
-    setExtraL('');
-    setNote('');
-    try {
-      const res = await fetch(`/api/fg-capacity?sku_id=${s.fg_sku_id}`);
-      if (res.ok) setCapacity(await res.json());
-    } catch { /* ignore */ }
-  }
+  // What was entered, per format
+  const entries = flavourSkus
+    .map(s => ({ sku: s, counted: parseFloat(qtys[s.fg_sku_id] || '') || 0 }))
+    .filter(e => e.counted > 0);
+  const canSubmit = entries.length > 0;
 
-  // Unit label for the selected SKU
-  const unitLabel = selectedSku?.unit === '4L Bulk' ? 'Bulk' : (selectedSku?.unit === '12 Cups' || selectedSku?.unit === '12 Square') ? 'Cup pack' : selectedSku?.unit === '500ml' ? 'Tub' : selectedSku?.unit === '150ml' ? 'Cup' : selectedSku?.unit === '50 ml Samples' ? 'Sample dozen' : 'unit';
-
-  // Samples are counted in dozens on the factory sheet but stocked one by one (12 per dozen).
-  const isSample = selectedSku?.unit === '50 ml Samples';
-  const SAMPLES_PER_DOZEN = 12;
-
-  // Litres per counted unit (from capacity API); a sample dozen is 12 samples
-  const litresPerUnit = (capacity?.litres_per_tub || 0) * (isSample ? SAMPLES_PER_DOZEN : 1);
-
-  // Inputs are in UNIT COUNT (bulks / cup packs / samples), not litres
-  const fromPrepUnits = parseFloat(fromPrepL) || 0;
-  const extraUnits    = parseFloat(extraL)    || 0;
-  const totalUnits    = fromPrepUnits + extraUnits;
-
-  // Convert to litres for the API call
-  const fromPrepLitres = fromPrepUnits * litresPerUnit;
-  const extraLitres    = extraUnits    * litresPerUnit;
-  const totalLitres    = fromPrepLitres + extraLitres;
-
-  const batchYield = capacity?.batch_yield_l || 0;
-  const batchesNeeded = batchYield > 0 ? Math.round(fromPrepLitres / batchYield) : 0;
-  const notEnoughPrep = capacity != null && batchesNeeded > (capacity.factory_batches || 0);
-
-  const canSubmit = totalUnits > 0 && !notEnoughPrep && (fromPrepUnits === 0 || batchesNeeded >= 1);
+  // Preview of the rule the server applies: bulks made, floored to whole lots of 10
+  const bulksMade = entries.reduce((sum, e) => sum + e.counted * countFactor(e.sku.unit) * (BULKS_PER_UNIT[e.sku.unit] ?? 0), 0);
+  // 10 or more: whole lots of 10. From 1 up to 10: one lot (some flavours give under 10 per lot). Under 1: nothing.
+  const lots = bulksMade >= LOT_BULKS ? Math.floor(bulksMade / LOT_BULKS + 1e-9) : bulksMade >= 1 ? 1 : 0;
+  const bulksCharged = lots * LOT_BULKS;
+  const overMax = lots > 0 && bulksMade / lots > MAX_LOT_YIELD;
+  const fmt = (n: number) => formatNumber(n, Number.isInteger(n) ? 0 : 2);
+  const summary = entries.map(e => `${e.counted} ${(e.counted !== 1 ? labels(e.sku.unit).many : labels(e.sku.unit).one).toLowerCase()}`).join(', ');
 
   async function handleSubmit() {
-    if (!selectedSku || !capacity || !canSubmit) return;
+    if (!canSubmit) return;
     setSubmitting(true);
     try {
-      const res = await fetch('/api/make-fg', {
+      const res = await fetch('/api/record-production', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          fg_sku_id:        selectedSku.fg_sku_id,
-          prep_product_id:  capacity.prep_product_id,
-          from_prep_l:      fromPrepLitres,
-          extra_l:          extraLitres,
-          note:             note || null,
+          items: entries.map(e => ({ fg_sku_id: e.sku.fg_sku_id, units: e.counted * countFactor(e.sku.unit) })),
+          note: note || null,
         }),
       });
-
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Unknown error');
 
-      const result = json as { batches_consumed: number; total_fg_l: number };
-      toast.success(
-        `${totalUnits} ${unitLabel}${totalUnits !== 1 ? 's' : ''} of ${selectedSku.product_name} added to stock` +
-        (result.batches_consumed ? ` · ${result.batches_consumed} prep batch${result.batches_consumed !== 1 ? 'es' : ''} consumed` : '')
-      );
+      const result = json as ProductionResult;
+      toast.success(`${summary} of ${selectedFlavour} added to stock`);
+      if (!result.recipe_found) {
+        toast('No recipe for this flavour, so no ingredients were deducted.', { icon: '⚠️', duration: 7000 });
+      } else if (result.lots === 0) {
+        toast('Under 1 bulk made, so no ingredients were deducted.', { icon: 'ℹ️', duration: 7000 });
+      } else if (result.short_items?.length) {
+        toast(
+          `Ingredient stock is below zero for ${result.short_items.map(i => i.name).join(', ')}. Check the receipts.`,
+          { icon: '⚠️', duration: 9000 }
+        );
+      }
       setShowConfirm(false);
       reset();
       await loadSkus();
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : String(e);
-      if (msg.toLowerCase().includes('insufficient')) {
-        toast.error('Not enough prep mix at factory. Transfer mix from kitchen first.');
-      } else {
-        toast.error(parseSupabaseError(msg));
-      }
+      toast.error(parseSupabaseError(e instanceof Error ? e.message : String(e)));
       setShowConfirm(false);
     } finally {
       setSubmitting(false);
@@ -166,13 +153,13 @@ export default function MakeTubsPage() {
 
   if (loading) return <LoadingSpinner text="Loading products..." />;
 
+  const ingredientLine = !canSubmit ? null : lots === 0
+    ? 'Under 1 bulk: no ingredients are deducted.'
+    : `Ingredients are deducted for ${fmt(bulksCharged)} bulks (${lots} ${lots === 1 ? 'lot' : 'lots'} of ${LOT_BULKS}).`;
+
   return (
     <div className="space-y-4">
-      <ScreenHeader
-        icon={Box} iconColor="text-pink-500"
-        title="Production"
-        description="Record what was made today. Bulks, 12 cups and samples are each counted on their own. Prep stock is deducted automatically."
-      />
+      <ScreenHeader title="Production" />
 
       <div className="card space-y-5">
 
@@ -185,142 +172,52 @@ export default function MakeTubsPage() {
           </select>
         </div>
 
-        {/* Step 2: Format chips — 4L Bulk, 12 Cups, 500ml, 150ml or samples */}
+        {/* Step 2: what was made, per format */}
         {selectedFlavour && flavourSkus.length > 0 && (
-          <div>
-            <label className="label-text block mb-2">Format</label>
-            <div className="flex flex-wrap gap-2">
-              {flavourSkus.map(s => (
-                <button
-                  key={s.fg_sku_id}
-                  onClick={() => handleSkuSelect(s)}
-                  className={`px-4 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all touch-manipulation ${
-                    selectedSku?.fg_sku_id === s.fg_sku_id
-                      ? 'border-pink-500 bg-pink-50 text-pink-700'
-                      : 'border-gray-200 bg-surface text-gray-700 hover:border-pink-300'
-                  }`}
-                >
-                  <span>{s.unit}</span>
-                  <span className="block text-xs font-normal text-gray-400 mt-0.5">
-                    In stock: {formatNumber(s.unit === '50 ml Samples' ? s.qty_on_hand / 12 : s.qty_on_hand, 2)} {s.unit === '4L Bulk' ? 'Bulks' : (s.unit === '12 Cups' || s.unit === '12 Square') ? 'Cup packs' : s.unit === '500ml' ? 'Tubs' : s.unit === '150ml' ? 'Cups' : s.unit === '50 ml Samples' ? 'Sample dozens' : s.unit}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Current FG stock */}
-        {selectedSku && (
-          <div className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3 flex items-center justify-between">
-            <p className="text-sm text-gray-500">Current FG stock — {selectedSku.unit}</p>
-            <p className="text-lg font-bold text-gray-900">{formatNumber(isSample ? selectedSku.qty_on_hand / SAMPLES_PER_DOZEN : selectedSku.qty_on_hand, 2)} {unitLabel}s</p>
-          </div>
-        )}
-
-        {/* Prep stock info banner */}
-        {selectedSku && capacity && (
-          <div className={`rounded-xl px-4 py-3 flex items-start gap-3 text-sm ${
-            capacity.factory_batches === 0
-              ? 'bg-red-50 border border-red-200'
-              : 'bg-blue-50 border border-blue-200'
-          }`}>
-            <Info size={16} className={`shrink-0 mt-0.5 ${capacity.factory_batches === 0 ? 'text-red-500' : 'text-blue-500'}`} />
-            <div>
-              <p className={`font-semibold ${capacity.factory_batches === 0 ? 'text-red-800' : 'text-blue-800'}`}>
-                {capacity.factory_batches === 0
-                  ? 'No prep mix at factory — transfer from kitchen first'
-                  : `${capacity.factory_batches} prep batch${capacity.factory_batches !== 1 ? 'es' : ''} at factory`}
-              </p>
-              <p className={`text-xs mt-0.5 ${capacity.factory_batches === 0 ? 'text-red-600' : 'text-blue-600'}`}>
-                {capacity.batch_yield_l}L per batch · {formatNumber(capacity.prep_stock_l)}L total available
-                {capacity.factory_batches > 0 ? ` · ~${isSample ? Math.floor(capacity.expected_tubs / SAMPLES_PER_DOZEN) : capacity.expected_tubs} ${unitLabel}s possible` : ''}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Step 3: Quantities */}
-        {selectedSku && capacity && (
-          <>
-            {/* FROM PREP */}
-            <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 space-y-3">
-              <div className="flex items-center gap-2">
-                <FlaskConical size={16} className="text-blue-600 shrink-0" />
-                <p className="text-sm font-bold text-blue-800">Created from prep batches</p>
-              </div>
-              <p className="text-xs text-blue-600">
-                Prep will be deducted automatically. Enter the number of {unitLabel}s produced from your prep stock.
-              </p>
-              <div className="flex items-center gap-3">
-                <input
-                  type="number" min="0" step="1"
-                  value={fromPrepL}
-                  onChange={e => setFromPrepL(e.target.value)}
-                  onWheel={e => e.currentTarget.blur()}
-                  placeholder={litresPerUnit > 0 ? `e.g. ${Math.floor(batchYield / litresPerUnit)}` : '0'}
-                  className="input-field flex-1"
-                />
-                <span className="text-sm font-semibold text-blue-700 shrink-0">{unitLabel}s</span>
-              </div>
-              {fromPrepUnits > 0 && batchYield > 0 && (
-                <div className={`rounded-xl px-3 py-2 text-sm flex items-center gap-2 ${
-                  notEnoughPrep
-                    ? 'bg-red-100 text-red-700 border border-red-200'
-                    : 'bg-surface text-blue-700 border border-blue-200'
-                }`}>
-                  {notEnoughPrep
-                    ? <AlertTriangle size={14} className="shrink-0" />
-                    : <FlaskConical size={14} className="shrink-0" />}
-                  <span>
-                    {notEnoughPrep
-                      ? `Only ${capacity.factory_batches} batch${capacity.factory_batches !== 1 ? 'es' : ''} available, need ${batchesNeeded}`
-                      : `= ${batchesNeeded} prep batch${batchesNeeded !== 1 ? 'es' : ''} (${formatNumber(fromPrepLitres)}L total) will be deducted`}
-                  </span>
+          <div className="space-y-3">
+            <p className="label-text">How many were made?</p>
+            {flavourSkus.map(s => {
+              const names = labels(s.unit);
+              return (
+                <div key={s.fg_sku_id} className="rounded-2xl border border-pink-200 bg-pink-50 p-3 flex items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-pink-800">{names.many}</p>
+                    <p className="text-xs text-gray-500">{s.unit} · in stock {formatNumber(s.qty_on_hand / countFactor(s.unit), 2)}</p>
+                  </div>
+                  <input
+                    type="number" min="0" step="1" inputMode="numeric"
+                    value={qtys[s.fg_sku_id] || ''}
+                    onChange={e => setQtys(q => ({ ...q, [s.fg_sku_id]: e.target.value }))}
+                    onWheel={e => e.currentTarget.blur()}
+                    placeholder="0"
+                    aria-label={`${names.many} made`}
+                    className="input-field w-28 text-right"
+                  />
                 </div>
-              )}
-            </div>
+              );
+            })}
+          </div>
+        )}
 
-            {/* EXTRA */}
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 space-y-3">
-              <div className="flex items-center gap-2">
-                <Sparkles size={16} className="text-amber-600 shrink-0" />
-                <p className="text-sm font-bold text-amber-800">Extra created <span className="font-normal">(optional)</span></p>
-              </div>
-              <p className="text-xs text-amber-600">
-                Surplus {unitLabel}s beyond full prep batches. Added to FG stock only — no prep deducted.
-              </p>
-              <div className="flex items-center gap-3">
-                <input
-                  type="number" min="0" step="1"
-                  value={extraL}
-                  onChange={e => setExtraL(e.target.value)}
-                  onWheel={e => e.currentTarget.blur()}
-                  placeholder="e.g. 1"
-                  className="input-field flex-1"
-                />
-                <span className="text-sm font-semibold text-amber-700 shrink-0">{unitLabel}s</span>
-              </div>
-              {extraUnits > 0 && (
-                <div className="rounded-xl px-3 py-2 text-sm flex items-center gap-2 bg-surface text-amber-700 border border-amber-200">
-                  <Sparkles size={14} className="shrink-0" />
-                  <span>+{extraUnits} {unitLabel}{extraUnits !== 1 ? 's' : ''} ({formatNumber(extraLitres)}L) added to FG, no prep deducted</span>
-                </div>
-              )}
-            </div>
-
-            {/* Total summary */}
-            {totalUnits > 0 && (
-              <div className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3 flex items-center justify-between">
-                <p className="text-sm text-gray-600">Total FG to record</p>
-                <p className="text-xl font-bold text-gray-900">
-                  {totalUnits} {unitLabel}{totalUnits !== 1 ? 's' : ''}
-                  <span className="text-sm font-normal text-gray-500 ml-2">({formatNumber(totalLitres)}L)</span>
-                </p>
-              </div>
+        {/* What will be deducted */}
+        {canSubmit && (
+          <div className="rounded-xl px-4 py-3 text-sm bg-surface text-pink-800 border border-pink-200 space-y-1">
+            <p className="font-bold flex items-center gap-2"><Info size={14} className="shrink-0" /> {fmt(bulksMade)} bulks made in total</p>
+            <p>{ingredientLine}</p>
+            {lots > 0 && bulksMade > bulksCharged && bulksMade >= LOT_BULKS && (
+              <p className="text-xs text-gray-500">The extra {fmt(bulksMade - bulksCharged)} come from aeration and are not charged.</p>
             )}
+            {overMax && (
+              <p className="text-xs font-semibold text-amber-700 flex items-start gap-1.5">
+                <AlertTriangle size={13} className="shrink-0 mt-0.5" />
+                One lot gives at most {MAX_LOT_YIELD} bulks, so {fmt(bulksMade)} looks too high. Check the count.
+              </p>
+            )}
+          </div>
+        )}
 
-            {/* Note */}
+        {selectedFlavour && flavourSkus.length > 0 && (
+          <>
             <div>
               <label className="label-text block mb-1">Note <span className="text-gray-400 font-normal">(optional)</span></label>
               <textarea
@@ -334,33 +231,24 @@ export default function MakeTubsPage() {
 
             {canSubmit && (
               <button onClick={() => setShowConfirm(true)} className="btn-primary w-full">
-                Record {totalUnits} {unitLabel}{totalUnits !== 1 ? 's' : ''} of {selectedSku.product_name}
+                Record production of {selectedFlavour}
               </button>
             )}
           </>
         )}
       </div>
 
-      {showConfirm && selectedSku && capacity && (
+      {showConfirm && canSubmit && (
         <ConfirmModal
           title="Confirm Production"
           message={
             <div className="space-y-3">
-              <p className="text-xl font-bold text-gray-900">
-                {totalUnits} {unitLabel}{totalUnits !== 1 ? 's' : ''} of {selectedSku.product_name}
-              </p>
-              {fromPrepUnits > 0 && (
-                <div className="rounded-xl bg-blue-50 border border-blue-200 px-3 py-2 text-sm text-blue-800">
-                  <span className="font-semibold">{fromPrepUnits} {unitLabel}{fromPrepUnits !== 1 ? 's' : ''} from prep</span>
-                  {' — '}{batchesNeeded} prep batch{batchesNeeded !== 1 ? 'es' : ''} ({formatNumber(fromPrepLitres)}L) will be deducted
-                </div>
-              )}
-              {extraUnits > 0 && (
-                <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-800">
-                  <span className="font-semibold">{extraUnits} {unitLabel}{extraUnits !== 1 ? 's' : ''} extra</span>
-                  {' — '}added to FG only, no prep deducted
-                </div>
-              )}
+              <p className="text-xl font-bold text-gray-900">{selectedFlavour}</p>
+              <p className="text-sm text-gray-700">{summary}</p>
+              <div className="rounded-xl bg-blue-50 border border-blue-200 px-3 py-2 text-sm text-blue-800 flex items-start gap-2">
+                <AlertTriangle size={14} className="shrink-0 mt-0.5" />
+                <span>Added to finished stock. {ingredientLine}</span>
+              </div>
             </div>
           }
           confirmLabel="Yes, Record Production"

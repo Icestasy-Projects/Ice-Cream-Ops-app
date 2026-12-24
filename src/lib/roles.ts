@@ -10,12 +10,9 @@ const ALL_NAV: NavItem[] = [
   // Kitchen
   { href: '/dashboards/raw-materials', label: 'RM Stock', group: 'Kitchen' },
   { href: '/receive', label: 'Receive Ingredients', group: 'Kitchen' },
-  { href: '/make-prep', label: 'Make Kitchen Mix', group: 'Kitchen' },
   { href: '/kitchen/daily-rm', label: 'Daily RM Usage', group: 'Kitchen' },
-  { href: '/transfer', label: 'Transfer to Factory', group: 'Kitchen' },
   { href: '/formulations', label: 'Formulations', group: 'Kitchen' },
   // Factory
-  { href: '/dashboards/prep', label: 'Prep Stock', group: 'Factory' },
   { href: '/make-tubs', label: 'Make Bulks and Packs', group: 'Factory' },
   { href: '/dashboards/finished-goods', label: 'FG Stock', group: 'Factory' },
   { href: '/dispatch', label: 'Dispatch Order', group: 'Factory' },
@@ -30,14 +27,11 @@ const ALL_NAV: NavItem[] = [
 const KITCHEN_HREFS = new Set([
   '/dashboards/raw-materials',
   '/receive',
-  '/make-prep',
   '/kitchen/daily-rm',
-  '/transfer',
   '/formulations',
 ]);
 
 const FACTORY_HREFS = new Set([
-  '/dashboards/prep',
   '/make-tubs',
   '/dashboards/finished-goods',
   '/dispatch',

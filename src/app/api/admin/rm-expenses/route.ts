@@ -24,7 +24,7 @@ export async function GET() {
       .schema('production')
       .from('rm_ledger')
       .select('rm_item_id, qty_delta')
-      .eq('movement', 'issue_to_prep');
+      .in('movement', ['issue_to_prep', 'issue_to_fg']);
 
     if (ledgerErr) return NextResponse.json({ error: ledgerErr.message }, { status: 500 });
 
