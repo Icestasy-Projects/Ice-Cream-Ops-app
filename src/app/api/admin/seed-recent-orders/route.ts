@@ -4,6 +4,7 @@
  * Uses * select to discover real column names at runtime.
  */
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { serviceClient } from '@/lib/serviceClient';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -25,7 +26,7 @@ async function auth() {
 export async function GET() {
   if (!await auth()) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const admin = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY) as any;
+  const admin = serviceClient() as any;
   const since42 = new Date(Date.now() - 42 * 24 * 60 * 60 * 1000).toISOString();
 
   const { data: existing } = await admin.schema('sales').from('orders')
@@ -45,7 +46,7 @@ export async function GET() {
 export async function POST() {
   if (!await auth()) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const admin = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY) as any;
+  const admin = serviceClient() as any;
   const since42 = new Date(Date.now() - 42 * 24 * 60 * 60 * 1000).toISOString();
 
   // Fetch recent orders using * to discover real column names

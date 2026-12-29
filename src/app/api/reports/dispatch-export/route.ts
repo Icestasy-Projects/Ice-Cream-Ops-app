@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { serviceClient } from '@/lib/serviceClient';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -204,7 +205,7 @@ export async function GET() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });
 
-    const admin = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+    const admin = serviceClient();
 
     // Fetch all orders (all statuses) with their lines and FG stock
     const [ordersRes, stockRes] = await Promise.all([

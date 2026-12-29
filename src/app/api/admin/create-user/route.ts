@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { serviceClient } from '@/lib/serviceClient';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
     }
 
     const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://acngdpcpxburkzqxjpbf.supabase.co';
-    const adminClient = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+    const adminClient = serviceClient();
 
     // Check if auth user already exists (e.g. registered via sales app)
     const { data: existingUsers } = await adminClient.auth.admin.listUsers({ perPage: 1000 });

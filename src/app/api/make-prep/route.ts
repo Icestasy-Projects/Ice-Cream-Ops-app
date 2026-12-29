@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { serviceClient } from '@/lib/serviceClient';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
@@ -9,7 +10,7 @@ const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://acngdpcpx
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function adminClient(): any {
-  return createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  return serviceClient();
 }
 
 export async function POST(req: NextRequest) {

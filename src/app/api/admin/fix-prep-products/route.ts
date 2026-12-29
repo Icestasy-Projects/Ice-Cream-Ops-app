@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { serviceClient } from '@/lib/serviceClient';
 import { NextResponse } from 'next/server';
 import { requireSuperAdmin } from '@/lib/requireSuperAdmin';
 
@@ -8,7 +9,7 @@ const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://acngdpcpx
 export async function POST() {
   const denied = await requireSuperAdmin();
   if (denied) return denied;
-  const db = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const db = serviceClient();
   const s = () => db.schema('production');
   const log: string[] = [];
 

@@ -6,6 +6,7 @@
  * POST?confirm=yes → actually deletes
  */
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { serviceClient } from '@/lib/serviceClient';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
@@ -57,7 +58,7 @@ export async function GET() {
     if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const admin = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY) as any;
+    const admin = serviceClient() as any;
     const { fgSkus, salesSkus, stockSnapshot } = await gatherTargets(admin);
 
     return NextResponse.json({
@@ -90,7 +91,7 @@ export async function POST(req: NextRequest) {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const admin = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY) as any;
+    const admin = serviceClient() as any;
     const { fgSkus, fgSkuIds, salesSkus } = await gatherTargets(admin);
 
     if (fgSkuIds.length === 0) {

@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { serviceClient } from '@/lib/serviceClient';
 import { NextResponse } from 'next/server';
 import { requireSuperAdmin } from '@/lib/requireSuperAdmin';
 
@@ -7,7 +8,7 @@ const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://acngdpcpx
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function adminClient(): any {
-  return createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  return serviceClient();
 }
 
 export async function GET() {

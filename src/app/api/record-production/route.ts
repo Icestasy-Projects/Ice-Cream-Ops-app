@@ -8,6 +8,7 @@
  * Body: { items: [{ fg_sku_id, units }], note? }  (units: bulks, 12-cup packs, 500ml, 150ml or single samples)
  */
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { serviceClient } from '@/lib/serviceClient';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireRole } from '@/lib/requireRole';
 import { logAudit } from '@/lib/audit';
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const admin = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+    const admin = serviceClient();
     const { data, error } = await admin.schema('production').rpc('record_production', {
       p_items: items,
       p_user_id: guard.userId,
