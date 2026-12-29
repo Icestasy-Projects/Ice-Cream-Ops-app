@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { serviceClient } from '@/lib/serviceClient';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Password must be at least 8 characters.' }, { status: 400 });
     }
 
-    const admin = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+    const admin = serviceClient();
     const { error: passError } = await admin.auth.admin.updateUserById(user.id, { password });
     if (passError) return NextResponse.json({ error: passError.message }, { status: 400 });
 

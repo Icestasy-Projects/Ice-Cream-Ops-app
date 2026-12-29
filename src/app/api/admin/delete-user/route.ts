@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { serviceClient } from '@/lib/serviceClient';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
@@ -32,7 +33,7 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: 'You cannot delete your own account' }, { status: 400 });
     }
 
-    const adminClient = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+    const adminClient = serviceClient();
 
     await adminClient.schema('production').from('user_profiles').delete().eq('user_id', user_id);
 

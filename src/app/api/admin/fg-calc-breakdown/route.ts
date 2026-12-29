@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { serviceClient } from '@/lib/serviceClient';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -47,7 +48,7 @@ export async function GET(req: Request) {
   const skuId = parseInt(searchParams.get('sku_id') || '0', 10);
   if (!skuId) return NextResponse.json({ error: 'sku_id required' }, { status: 400 });
 
-  const admin = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY) as any;
+  const admin = serviceClient() as any;
 
   // FG stock info
   const { data: stockRows } = await admin.schema('production').from('v_fg_stock')

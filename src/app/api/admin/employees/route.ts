@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { serviceClient } from '@/lib/serviceClient';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -19,7 +20,7 @@ export async function GET() {
       return NextResponse.json({ error: 'Not authorised' }, { status: 403 });
     }
 
-    const admin = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+    const admin = serviceClient();
     const { data, error } = await admin.schema('production').from('user_profiles')
       .select('user_id, full_name, email, role, must_change_password')
       .order('full_name');

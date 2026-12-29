@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { serviceClient } from '@/lib/serviceClient';
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 });
 
-  const admin = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const admin = serviceClient();
   const { searchParams } = new URL(req.url);
   const limit = parseInt(searchParams.get('limit') || '30');
 
@@ -55,7 +56,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'entry_date and lines are required' }, { status: 400 });
   }
 
-  const admin = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const admin = serviceClient();
   const s = () => admin.schema('production');
 
   // 1. Create entry (upsert in case they re-submit same date)

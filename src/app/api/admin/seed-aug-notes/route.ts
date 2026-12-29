@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { serviceClient } from '@/lib/serviceClient';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireSuperAdmin } from '@/lib/requireSuperAdmin';
 
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const section = searchParams.get('section') ?? 'prep';
 
-  const db = createSupabaseClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const db = serviceClient();
   const s = () => db.schema('production');
   const log: string[] = [];
 
