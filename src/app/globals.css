@@ -249,7 +249,8 @@ table { font-variant-numeric: lining-nums tabular-nums; }
   background: rgb(var(--side-bg)); color: rgba(255,255,255,.72);
   padding: 26px 14px 18px; flex-direction: column; overflow-y: auto;
 }
-.rail-brand { display: block; padding: 0 0 22px; color: #fff; text-decoration: none; }
+.rail-brand { display: block; width: 100%; padding: 0 0 22px; border: 0; background: none; font: inherit; text-align: inherit; color: #fff; text-decoration: none; cursor: pointer; }
+.rail-brand:focus-visible { outline: 2px solid rgba(255,255,255,.7); outline-offset: 4px; border-radius: 22px; }
 .rail-logo {
   display: grid; place-items: center; background: #fff; border-radius: 22px; padding: 14px 18px;
   box-shadow: 0 10px 28px -12px rgba(0,0,0,.45); transition: transform .3s var(--ease);
@@ -417,23 +418,15 @@ table { font-variant-numeric: lining-nums tabular-nums; }
 @media (max-width: 640px) { .xsearch input { font-size: 16px; } }
 
 /* ── Collapsible side rail (desktop) ── */
-.rail-toggle { display: none; }
 @media (min-width: 960px) {
   .app-shell { transition: padding-left .28s var(--ease); }
   .rail { transition: width .28s var(--ease), padding .28s var(--ease); overflow-x: hidden; }
-  .rail-toggle {
-    display: flex; align-items: center; gap: 12px; flex: 0 0 auto; width: 100%; min-height: 44px; margin-top: auto; padding: 0 16px;
-    border: 0; border-radius: 14px; background: transparent; color: rgba(255,255,255,.72); cursor: pointer;
-    font: 700 13.5px var(--font-lato), system-ui, sans-serif; white-space: nowrap; box-sizing: border-box;
-  }
-  .rail-toggle:hover { background: rgba(255,255,255,.08); color: #fff; }
-  .rail-toggle svg { flex: 0 0 auto; transition: transform .28s var(--ease); }
   html.nav-collapsed { --side-w: 84px; }
   html.nav-collapsed .rail { padding-left: 12px; padding-right: 12px; }
   html.nav-collapsed .rail-brand { padding-bottom: 18px; }
   html.nav-collapsed .rail-logo { padding: 6px; border-radius: 16px; }
   html.nav-collapsed .rail-brand-label { display: none; }
-  html.nav-collapsed .rail-link, html.nav-collapsed .rail-cta, html.nav-collapsed .rail-toggle {
+  html.nav-collapsed .rail-link, html.nav-collapsed .rail-cta {
     font-size: 0; gap: 0; justify-content: center; padding-left: 0; padding-right: 0;
   }
   html.nav-collapsed .rail-link.active::before { left: -12px; }
@@ -441,5 +434,20 @@ table { font-variant-numeric: lining-nums tabular-nums; }
   html.nav-collapsed .rail-group .chev, html.nav-collapsed .rail-group::after { display: none; }
   html.nav-collapsed .fold, html.nav-collapsed .fold.closed { grid-template-rows: 1fr; }
   html.nav-collapsed .fold.closed .fold-inner { visibility: visible; }
-  html.nav-collapsed .rail-toggle svg { transform: rotate(180deg); }
+}
+
+/* ── The side rail scales with the window height, so the whole menu fits without scrolling where it can.
+   Logo, spacing and links shrink together on a short window; if the menu is still taller (many groups open),
+   the rail scrolls quietly with no scrollbar. Same approach as Order Desk. ── */
+@media (min-width: 960px) {
+  .rail { scrollbar-width: none; padding-top: clamp(14px, 3vh, 26px); padding-bottom: clamp(12px, 2.4vh, 18px); }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail-brand { padding-bottom: clamp(8px, 2.2vh, 22px); }
+  .rail-logo { padding: clamp(6px, 1.5vh, 14px) clamp(12px, 1.8vh, 18px); border-radius: clamp(16px, 2.4vh, 22px); }
+  .rail-logo img { max-width: clamp(96px, 15vh, 150px); }
+  .rail-brand-label { margin-top: clamp(6px, 1.2vh, 12px); font-size: clamp(10px, 1.3vh, 11px); }
+  .rail-link { min-height: clamp(32px, 4.8vh, 46px); padding-top: 0; padding-bottom: 0; font-size: clamp(13.5px, 1.65vh, 15px); }
+  .rail-cta { min-height: clamp(38px, 5.4vh, 48px); margin: clamp(4px, .8vh, 8px) 0 clamp(2px, .5vh, 4px); padding-top: 0; padding-bottom: 0; }
+  .rail-group { padding-top: clamp(6px, 1.4vh, 14px); padding-bottom: clamp(3px, .7vh, 6px); }
+  .rail-link.active::before { top: 22%; bottom: 22%; }
 }

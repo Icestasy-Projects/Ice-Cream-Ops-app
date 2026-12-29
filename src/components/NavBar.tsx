@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase';
 import { useUser } from '@/hooks/useUser';
 import { useRole } from '@/hooks/useRole';
 import { getNavItemsForRole, ROLE_LABELS } from '@/lib/roles';
-import { Home, Package, Beaker, ArrowRight, Box, Truck, LogOut, KeyRound, Menu, X, ChevronDown, Plus, Users, FlaskConical, IceCream, ClipboardList, Link2, GitMerge, Trash2, DollarSign, AlertTriangle, QrCode, Warehouse, Layers, ChevronsLeft } from 'lucide-react';
+import { Home, Package, Beaker, ArrowRight, Box, Truck, LogOut, KeyRound, Menu, X, ChevronDown, Plus, Users, FlaskConical, IceCream, ClipboardList, Link2, GitMerge, Trash2, DollarSign, AlertTriangle, QrCode, Warehouse, Layers } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import UserMenu from '@/components/UserMenu';
@@ -103,10 +103,11 @@ export default function NavBar() {
     <>
       {/* Desktop: left rail */}
       <aside className="rail" aria-label="Main navigation">
-        <Link href="/dashboard" className="rail-brand" aria-label="Icestasy Ops home">
-          <span className="rail-logo"><img src="/logo1.png" alt="Icestasy Projects" /></span>
+        {/* The logo is the collapse / expand button (Home is the first link below). */}
+        <button type="button" className="rail-brand" onClick={toggleRail} title={railCollapsed ? 'Expand the menu' : 'Collapse the menu'} aria-label={railCollapsed ? 'Expand the menu' : 'Collapse the menu'} aria-expanded={!railCollapsed}>
+          <span className="rail-logo"><img src="/logo1.png" alt="" /></span>
           <span className="rail-brand-label">Ops portal</span>
-        </Link>
+        </button>
 
         <nav className="flex flex-col gap-1">
           <Link href="/dashboard" title="Home" className={cn('rail-link', pathname === '/dashboard' && 'active')}>
@@ -143,10 +144,6 @@ export default function NavBar() {
             </div>
           ))}
         </nav>
-
-        <button type="button" className="rail-toggle" onClick={toggleRail} title={railCollapsed ? 'Expand the menu' : 'Collapse the menu'} aria-label={railCollapsed ? 'Expand the menu' : 'Collapse the menu'} aria-expanded={!railCollapsed}>
-          <ChevronsLeft size={19} /> Collapse
-        </button>
       </aside>
 
       {/* Desktop: top bar with theme switch and account menu */}
